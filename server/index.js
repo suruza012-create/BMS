@@ -209,11 +209,23 @@ if (!fs.existsSync(payoutsFile)) {
 }
 if (!fs.existsSync(usersFile)) {
   const hashPassword = (password) => crypto.createHash('sha256').update(password).digest('hex')
-  fs.writeFileSync(usersFile, JSON.stringify([
-    { id: 1, name: 'BMS Admin', email: 'admin@bms.com', password: hashPassword('admin123'), role: 'admin', status: 'Active', createdAt: new Date().toISOString() },
-    { id: 2, name: 'BMS Test User', email: 'user@bms.com', password: hashPassword('user123'), role: 'customer', status: 'Active', createdAt: new Date().toISOString() },
-    { id: 3, name: 'BMS Seller', email: 'seller@bms.com', password: hashPassword('seller123'), role: 'seller', status: 'Active', commissionPercent: defaultCommissionPercent, storefrontTheme: 'classic', storefrontTagline: '', createdAt: new Date().toISOString() },
-  ], null, 2))
+  const createdAt = new Date().toISOString()
+  if (process.env.NODE_ENV === 'production') {
+    const adminEmail = process.env.BMS_INITIAL_ADMIN_EMAIL?.trim().toLowerCase()
+    const adminPassword = process.env.BMS_INITIAL_ADMIN_PASSWORD || ''
+    if (!adminEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(adminEmail) || adminPassword.length < 12) {
+      throw new Error('Production startup requires a valid BMS_INITIAL_ADMIN_EMAIL and a BMS_INITIAL_ADMIN_PASSWORD of at least 12 characters.')
+    }
+    fs.writeFileSync(usersFile, JSON.stringify([
+      { id: 1, name: 'BMS Admin', email: adminEmail, password: hashPassword(adminPassword), role: 'admin', status: 'Active', createdAt },
+    ], null, 2))
+  } else {
+    fs.writeFileSync(usersFile, JSON.stringify([
+      { id: 1, name: 'BMS Admin', email: 'admin@bms.com', password: hashPassword('admin123'), role: 'admin', status: 'Active', createdAt },
+      { id: 2, name: 'BMS Test User', email: 'user@bms.com', password: hashPassword('user123'), role: 'customer', status: 'Active', createdAt },
+      { id: 3, name: 'BMS Seller', email: 'seller@bms.com', password: hashPassword('seller123'), role: 'seller', status: 'Active', commissionPercent: defaultCommissionPercent, storefrontTheme: 'classic', storefrontTagline: '', createdAt },
+    ], null, 2))
+  }
 }
 if (!fs.existsSync(settingsFile)) {
   fs.writeFileSync(settingsFile, JSON.stringify({
@@ -4314,6 +4326,23 @@ app.patch('/api/admin/orders/:id/payment', requireRole('admin'), (req, res) => {
   writeJson(ordersFile, orders)
   return res.json(order)
 })
+
+if (process.env.NODE_ENV === 'production') {
+  const distDir = path.resolve(rootDir, '..', 'dist')
+  const indexFile = path.join(distDir, 'index.html')
+  if (fs.existsSync(indexFile)) {
+    app.use(express.static(distDir))
+    app.use((req, res, next) => {
+      if (req.method !== 'GET' || req.path === '/api' || req.path.startsWith('/api/')) return next()
+      return res.sendFile(indexFile, (error) => {
+        if (error) next(error)
+      })
+    })
+  } else {
+    console.error(`Production frontend build not found at ${indexFile}`)
+  }
+}
+
 app.listen(port, () => {
   console.log(`BMS API running at http://localhost:${port}`)
 })

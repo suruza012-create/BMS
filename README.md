@@ -15,6 +15,14 @@ Demo accounts: `user@bms.com` / `user123`, `seller@bms.com` / `seller123`, and `
 
 Run the isolated API integration checks with `npm test`. The test server uses a temporary data directory and removes it when finished.
 
+## Free Railway demo deployment
+
+The app can run as one Express service: Railway builds the Vite frontend with `npm run build`, and `npm start` serves both the frontend and API. In Railway, create a service from this GitHub repository, set the build command to `npm run build`, the start command to `npm start`, and the healthcheck path to `/api/health`.
+
+Before the first deployment, attach a Railway volume mounted at `/data` and set `BMS_DATA_DIR=/data`. Set `NODE_ENV=production`, `BMS_INITIAL_ADMIN_EMAIL`, and `BMS_INITIAL_ADMIN_PASSWORD` in Railway's private service variables. Use an email and a unique password of at least 12 characters; do not put real credentials in this repository or send them in chat. These admin variables are used only when the data volume has no `users.json`; save the password securely.
+
+Railway Free currently includes $1/month of usage credit and up to 0.5 GB of volume storage. Free services can sleep when idle and stop when the included credit is exhausted. The volume preserves JSON data and uploads across restarts, but the limit and possible downtime make this suitable for a demo, not a dependable live marketplace. A new volume starts with sample catalog data and no existing local users, orders, or uploads. Back up the volume data separately; uploaded images and private seller KYC files are not included in the admin JSON backup.
+
 ## SSLCOMMERZ sandbox
 
 Checkout supports Cash on Delivery and SSLCOMMERZ hosted checkout. For sandbox testing, obtain sandbox credentials from SSLCOMMERZ and set `SSLCOMMERZ_STORE_ID` and `SSLCOMMERZ_STORE_PASSWORD` in `.env`. Keep `SSLCOMMERZ_LIVE=false`; live mode must not be enabled until the merchant account and production callback URLs are ready. `APP_URL` must be an origin reachable by the gateway for success/failure/IPN callbacks. For an external sandbox callback to a local computer, use an HTTPS development tunnel and set its origin as `APP_URL`.

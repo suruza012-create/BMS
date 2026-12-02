@@ -955,7 +955,7 @@ test('marketplace APIs enforce commerce, media, and seller feature rules', async
   assert.equal('customerName' in socialProof.data[0], false)
 })
 
-test('admin login works without OTP in production', async (t) => {
+test('production seeds only the configured admin account', async (t) => {
   const dataDir = await mkdtemp(path.join(os.tmpdir(), 'bms-admin-login-api-'))
   const port = await getAvailablePort()
   const baseUrl = `http://127.0.0.1:${port}`
@@ -966,6 +966,8 @@ test('admin login works without OTP in production', async (t) => {
       BMS_DATA_DIR: dataDir,
       PORT: String(port),
       NODE_ENV: 'production',
+      BMS_INITIAL_ADMIN_EMAIL: 'owner@example.test',
+      BMS_INITIAL_ADMIN_PASSWORD: 'production-test-password',
       VAPID_PUBLIC_KEY: '',
       VAPID_PRIVATE_KEY: '',
     },
@@ -984,11 +986,46 @@ test('admin login works without OTP in production', async (t) => {
   })
 
   await waitForApi(child, baseUrl, () => logs)
-  const adminLogin = await request(baseUrl, '/api/auth/login', {
+  const demoAdminLogin = await request(baseUrl, '/api/auth/login', {
     method: 'POST',
     body: { email: 'admin@bms.com', password: 'admin123' },
+  })
+  assert.equal(demoAdminLogin.status, 401)
+  const adminLogin = await request(baseUrl, '/api/auth/login', {
+    method: 'POST',
+    body: { email: 'owner@example.test', password: 'production-test-password' },
   })
   assert.equal(adminLogin.status, 200)
   assert.equal(adminLogin.data.user.role, 'admin')
   assert.ok(adminLogin.data.token)
+})
+
+test('production refuses to seed users without secure admin credentials', async (t) => {
+  const dataDir = await mkdtemp(path.join(os.tmpdir(), 'bms-production-bootstrap-'))
+  const child = spawn(process.execPath, [path.join(projectRoot, 'server', 'index.js')], {
+    cwd: projectRoot,
+    env: {
+      ...process.env,
+      BMS_DATA_DIR: dataDir,
+      NODE_ENV: 'production',
+      BMS_INITIAL_ADMIN_EMAIL: '',
+      BMS_INITIAL_ADMIN_PASSWORD: '',
+    },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  })
+  let logs = ''
+  child.stdout.on('data', (chunk) => { logs += chunk })
+  child.stderr.on('data', (chunk) => { logs += chunk })
+
+  t.after(async () => {
+    if (child.exitCode === null) {
+      child.kill()
+      await once(child, 'exit')
+    }
+    await rm(dataDir, { recursive: true, force: true })
+  })
+
+  const [exitCode] = await once(child, 'exit')
+  assert.notEqual(exitCode, 0)
+  assert.match(logs, /Production startup requires a valid BMS_INITIAL_ADMIN_EMAIL/u)
 })
