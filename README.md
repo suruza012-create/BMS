@@ -9,7 +9,7 @@ BMS is a React/Vite storefront and Express API for marketplace products, checkou
 3. Start the API with `npm run server`.
 4. In a second terminal, start the storefront with `npm run dev`.
 
-Demo accounts: `user@bms.com` / `user123`, `seller@bms.com` / `seller123`, and `admin@bms.com` / `admin123`. Admin login requires Gmail OTP; customer and seller accounts use the shared Login screen. Public registration accepts an email address or phone number. Seller applications require shop details and an NID or trade-license file (JPG, PNG, or PDF, up to 5 MB). KYC files are stored outside public uploads, admin access is audited, and the file is deleted when the application is reviewed. Applicants must be approved from **Admin Panel → Seller Requests** before accessing Seller Center.
+Demo accounts: `user@bms.com` / `user123`, `seller@bms.com` / `seller123`, and `admin@bms.com` / `admin123`. Admin, customer, and seller login currently use the account email/phone and password; admin OTP verification is temporarily disabled. Public registration accepts an email address or phone number. Seller applications require shop details and an NID or trade-license file (JPG, PNG, or PDF, up to 5 MB). KYC files are stored outside public uploads, admin access is audited, and the file is deleted when the application is reviewed. Applicants must be approved from **Admin Panel → Seller Requests** before accessing Seller Center.
 
 ## Tests
 
@@ -30,11 +30,15 @@ USD is an approximate display-only conversion; all orders and payment gateway ch
 - Customers can message the seller of a product before buying, and sellers can reply from **Marketplace features → Buyer messages**. Customers can follow shops and see new product/active campaign updates in the followed-shop feed.
 - Bundle discounts are validated by the API at checkout. Admins can add or deactivate bundles from Marketplace features.
 - Admins can schedule storefront campaigns and Flash Sale collections with selected products. Campaigns group listings and drive the homepage countdown; they do not change product prices automatically.
+- Admins can add, edit, and remove delivery areas, bilingual homepage categories, carousel promotions, and pickup locations in **Admin Panel → Store Settings** without editing JSON. These values are validated and saved by the API; sellers can choose an existing category or enter a new one when listing products.
+- Admins can enable Maintenance mode in **Admin Panel → Store Settings**. Shoppers see a maintenance page while admin sign-in and dashboard access remain available; order and payment initiation requests are rejected until the mode is turned off.
+- Homepage collections now come from active bundles, and category tiles/side cards use the live product catalog. Product loading errors are surfaced instead of silently showing a second hard-coded client catalog.
+- Newsletter signups are validated, normalized, and stored locally. No promotional email is sent until an email provider is configured.
 - Customers can collect claim-required vouchers and apply them once at checkout. Admins can create, expire, and deactivate those vouchers; existing public coupons remain available without collection.
 - Admins can approve a seller for the BMS Mall verified-store badge. Product recommendations use local browsing and wishlist signals, not an external recommendation service.
 - Subscriptions are reminders only. BMS does not schedule orders or charge customers; use **Add to cart to reorder** and complete checkout manually.
 - Gift wrap and a recipient note are optional order details and currently have no extra fee.
-- Pickup hubs are sample BMS locations. They do not connect to a courier or provide live pickup tracking; pickup orders have no delivery fee.
+- The initial pickup hubs are examples and can be changed in Store Settings. They do not connect to a courier or provide live pickup tracking; pickup orders have no delivery fee.
 - Warranty/service requests require a delivered order item and are reviewed manually by an admin. A request does not guarantee warranty coverage or repair.
 - Seller vacation mode keeps listings visible but blocks new purchases while enabled.
 - Sellers can update listing descriptions, prices, and stock, use a template-based product-copy draft (not an external AI service), and customize their store tagline and theme.
@@ -59,7 +63,7 @@ USD is an approximate display-only conversion; all orders and payment gateway ch
 - The support chat includes an offline FAQ bot for order tracking, delivery, returns, payments, and products. Customers can escalate a conversation to a human-support ticket; admins reply from the existing Support Chat panel. The bot uses local rules and does not send chat messages to an external AI service.
 - Price history starts when a product is first recorded and adds a point when an admin or the product's seller changes its price.
 - Voice search requires a browser with Web Speech recognition support and microphone permission. If the browser reports `not-allowed`, open the site permissions from the address bar, allow **Microphone**, and reload the page; also check Windows microphone privacy settings. Accessibility controls provide larger text, high contrast, and reduced motion.
-- PWA install/offline support is available. Browser push can be enabled after configuring VAPID keys; order updates and seller messages are the current push events.
+- PWA install/offline support is available; install prompts appear only in browsers that support them. There are no native Google Play/App Store apps. Browser push can be enabled after configuring VAPID keys; order updates and seller messages are the current push events.
 - Admins can book eligible single-seller delivery orders with Steadfast and refresh the courier status. Customers can see the tracking code when looking up an order. Multi-seller orders need separate seller-package bookings and are intentionally rejected by this initial integration. Booking is disabled until `STEADFAST_API_KEY` and `STEADFAST_SECRET_KEY` are set in the server's local `.env`; do not paste API secrets into chat or commit them to source control. Open-box is sent as an order note and is not guaranteed unless Steadfast confirms support for it.
 - Pathao/RedX live rate comparison is not enabled. It requires verified merchant API access and credentials; the storefront does not estimate or fabricate courier rates.
 - Courier-history fraud checks and SMS/WhatsApp delivery notifications still require separate provider integrations.
@@ -72,16 +76,3 @@ Generate a VAPID key pair with `npx web-push generate-vapid-keys`, then set `VAP
 ## Steadfast courier setup
 
 Create a Steadfast merchant account and obtain the API key and secret from its merchant dashboard/support. Set `STEADFAST_API_KEY` and `STEADFAST_SECRET_KEY` in the server's local `.env`, then restart the server. Admins can book confirmed single-seller delivery orders from **Admin → Order Management**. The integration uses Steadfast's create-order and status-by-consignment-ID API endpoints; check the merchant dashboard if a booking request times out before retrying.
-
-## Gmail admin OTP
-
-Admin login sends a six-digit verification code to the admin account email. Gmail requires an **App Password**, not the normal account password:
-
-1. Enable 2-Step Verification on the sender Gmail account.
-2. Create a Google App Password.
-3. Set `SMTP_USER` and `SMTP_APP_PASSWORD` in `.env`; `SMTP_FROM` is optional and defaults to `SMTP_USER`.
-4. Restart the API after changing `.env`.
-
-Without valid SMTP settings, admin login reports a configuration error. Customer and seller login remain available.
-
-For local development only, `BMS_ADMIN_OTP_BYPASS=true` allows admin login without email OTP from loopback requests when `NODE_ENV` is not `production`. Keep this disabled in `.env` for deployed environments; the bypass is explicitly rejected in production and for non-local requests. Re-enable email verification by removing the setting or setting it to `false`.

@@ -1,15 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import ImageUploadField from './ImageUploadField.jsx'
 
-const categories = ['Mobile', 'Fashion', 'Beauty', 'Home', 'Electronics', 'Grocery', 'Sports', 'Kids']
-
 const decodeVapidKey = (value) => {
   const padded = value + '='.repeat((4 - value.length % 4) % 4)
   const decoded = atob(padded.replaceAll('-', '+').replaceAll('_', '/'))
   return Uint8Array.from(decoded, (character) => character.charCodeAt(0))
 }
 
-export default function MarketplaceFeatures({ authToken, currentUser, products, compareIds, setCompareIds, t, formatMoney, initialTab, initialSellerId, onProductCreated, onAddBundle, onAddSubscription, onUseVoucher, onCampaignsChanged }) {
+export default function MarketplaceFeatures({ authToken, currentUser, products, categories, compareIds, setCompareIds, t, formatMoney, initialTab, initialSellerId, onProductCreated, onAddBundle, onAddSubscription, onUseVoucher, onCampaignsChanged }) {
   const userId = currentUser?.id
   const userRole = currentUser?.role
   const [tab, setTab] = useState(initialTab || 'compare')
@@ -1434,7 +1432,8 @@ export default function MarketplaceFeatures({ authToken, currentUser, products, 
               }, 'Product listed')
             }}>
               <label>{t('Product name')}<input name="name" required /></label>
-              <label>{t('Category')}<select name="category">{categories.map((category) => <option key={category}>{category}</option>)}</select></label>
+              <label>{t('Category')}<input name="category" list="seller-product-categories" required defaultValue={categories[0]?.name || ''} /></label>
+              <datalist id="seller-product-categories">{categories.map((category) => <option key={category.name} value={category.name} />)}</datalist>
               <label>{t('Price')}<input name="price" type="number" min="1" required /></label>
               <label>{t('Old price')}<input name="oldPrice" type="number" min="1" required /></label>
               <label>{t('Stock')}<input name="stock" type="number" min="0" required /></label>

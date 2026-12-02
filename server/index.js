@@ -5,7 +5,6 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import crypto from 'node:crypto'
-import nodemailer from 'nodemailer'
 import * as webpush from 'web-push'
 
 const app = express()
@@ -43,9 +42,8 @@ const sellerMessagesFile = path.join(dataDir, 'seller-messages.json')
 const shopFollowsFile = path.join(dataDir, 'shop-follows.json')
 const sponsoredListingsFile = path.join(dataDir, 'sponsored-listings.json')
 const pushSubscriptionsFile = path.join(dataDir, 'push-subscriptions.json')
+const newsletterSubscribersFile = path.join(dataDir, 'newsletter-subscribers.json')
 const privateKycDir = path.join(dataDir, 'private-kyc')
-const smtpUser = process.env.SMTP_USER?.trim()
-const smtpAppPassword = process.env.SMTP_APP_PASSWORD?.replace(/\s/g, '')
 const sslCommerzStoreId = process.env.SSLCOMMERZ_STORE_ID?.trim()
 const sslCommerzStorePassword = process.env.SSLCOMMERZ_STORE_PASSWORD?.trim()
 const sslCommerzBaseUrl = process.env.SSLCOMMERZ_LIVE === 'true'
@@ -56,10 +54,64 @@ const storefrontThemes = ['classic', 'night', 'forest', 'rose']
 const campaignTypes = ['flash-sale', 'campaign']
 const defaultCommissionPercent = 10
 const lowStockThreshold = 5
-const pickupPoints = [
+const defaultPickupPoints = [
   { id: 'dhaka-gulshan', name: 'Gulshan Pickup Hub', address: 'House 12, Road 45, Gulshan 2, Dhaka', city: 'Dhaka' },
   { id: 'dhaka-dhanmondi', name: 'Dhanmondi Pickup Hub', address: 'House 8, Road 7, Dhanmondi, Dhaka', city: 'Dhaka' },
   { id: 'ctg-agrabad', name: 'Agrabad Pickup Hub', address: 'Plot 21, Sheikh Mujib Road, Agrabad, Chattogram', city: 'Chattogram' },
+]
+const defaultCategories = [
+  { name: 'Mobile', icon: '⌚', labelEn: 'Gadgets', labelBn: 'গ্যাজেট' },
+  { name: 'Fashion', icon: '👔', labelEn: 'Clothing', labelBn: 'পোশাক' },
+  { name: 'Beauty', icon: '💄', labelEn: 'Cosmetics', labelBn: 'কসমেটিকস' },
+  { name: 'Home', icon: '🛋️', labelEn: 'Home Decor', labelBn: 'হোম ডেকর' },
+  { name: 'Electronics', icon: '🎧', labelEn: 'Electronics', labelBn: 'ইলেকট্রনিক্স' },
+  { name: 'Grocery', icon: '🛒', labelEn: 'Grocery', labelBn: 'মুদিপণ্য' },
+  { name: 'Sports', icon: '⚽', labelEn: 'Sports', labelBn: 'খেলাধুলা' },
+  { name: 'Kids', icon: '🧸', labelEn: 'Kids', labelBn: 'শিশু' },
+]
+const defaultHeroSlides = [
+  {
+    id: 'mega-sale',
+    eyebrow: 'MEGA SALE',
+    eyebrowBn: 'মেগা সেল',
+    title: 'Unmissable offers for you',
+    titleBn: 'আপনার জন্য বিশেষ অফার',
+    offer: 'Up to 50% off',
+    offerBn: 'সর্বোচ্চ ৫০% ছাড়',
+    discount: '50%',
+    category: 'Mobile',
+    image: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=720&q=90',
+    imageAlt: 'Featured smartphone',
+    imageAltBn: 'বিশেষ স্মার্টফোন',
+  },
+  {
+    id: 'fashion-week',
+    eyebrow: 'FASHION WEEK',
+    eyebrowBn: 'ফ্যাশন উইক',
+    title: 'Style Your Everyday',
+    titleBn: 'প্রতিদিনের স্টাইল',
+    offer: 'Up to 60% off',
+    offerBn: 'সর্বোচ্চ ৬০% ছাড়',
+    discount: '60%',
+    category: 'Fashion',
+    image: 'https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=720&q=90',
+    imageAlt: 'Fashion collection',
+    imageAltBn: 'ফ্যাশন কালেকশন',
+  },
+  {
+    id: 'home-living',
+    eyebrow: 'SUPER SAVERS',
+    eyebrowBn: 'সুপার সেভার',
+    title: 'Home & Living',
+    titleBn: 'ঘর ও জীবনযাপন',
+    offer: 'Free delivery',
+    offerBn: 'ফ্রি ডেলিভারি',
+    discount: 'FREE',
+    category: 'Home',
+    image: 'https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=720&q=90',
+    imageAlt: 'Home and living collection',
+    imageAltBn: 'হোম ও লিভিং কালেকশন',
+  },
 ]
 const defaultDeliveryZones = [
   { area: 'Dhaka', fee: 60 },
@@ -79,9 +131,6 @@ const defaultBundles = [
   { id: 'audio-pair', name: 'Audio companion bundle', productIds: [2, 9], discountPercent: 10, status: 'Active' },
   { id: 'home-pair', name: 'Home essentials bundle', productIds: [5, 11], discountPercent: 10, status: 'Active' },
 ]
-const mailTransport = smtpUser && smtpAppPassword
-  ? nodemailer.createTransport({ service: 'gmail', auth: { user: smtpUser, pass: smtpAppPassword } })
-  : null
 const vapidPublicKey = process.env.VAPID_PUBLIC_KEY?.trim() || ''
 const vapidPrivateKey = process.env.VAPID_PRIVATE_KEY?.trim() || ''
 const vapidSubject = process.env.VAPID_SUBJECT?.trim() || 'mailto:support@bms.com'
@@ -175,6 +224,9 @@ if (!fs.existsSync(settingsFile)) {
     deliveryFee: 60,
     freeDeliveryMinimum: 2000,
     deliveryZones: defaultDeliveryZones,
+    categories: defaultCategories,
+    heroSlides: defaultHeroSlides,
+    pickupPoints: defaultPickupPoints,
     openBoxDeliveryEnabled: true,
     sponsoredListingRatePerDay: 100,
     maintenanceMode: false,
@@ -223,6 +275,7 @@ for (const [file, initialValue] of [
   [shopFollowsFile, []],
   [sponsoredListingsFile, []],
   [pushSubscriptionsFile, []],
+  [newsletterSubscribersFile, []],
 ]) {
   if (!fs.existsSync(file)) fs.writeFileSync(file, JSON.stringify(initialValue, null, 2))
 }
@@ -472,9 +525,6 @@ const normalizePhone = (value) => {
   return phone.startsWith('+') ? phone : `+${phone}`
 }
 const sessions = new Map()
-const pendingAdminOtps = new Map()
-const pendingAdminOtpByEmail = new Map()
-const adminOtpSendCooldowns = new Map()
 const getRequestSession = (req) => {
   const authorization = req.headers.authorization || ''
   const token = authorization.startsWith('Bearer ') ? authorization.slice(7) : ''
@@ -507,13 +557,6 @@ const createSession = (user) => {
   const publicUser = safeUser(user)
   sessions.set(token, publicUser)
   return { token, user: publicUser }
-}
-
-const removeAdminOtpChallenge = (challengeId, challenge) => {
-  pendingAdminOtps.delete(challengeId)
-  if (pendingAdminOtpByEmail.get(challenge.email) === challengeId) {
-    pendingAdminOtpByEmail.delete(challenge.email)
-  }
 }
 
 const requireRole = (...allowedRoles) => (req, res, next) => {
@@ -587,6 +630,20 @@ app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', service: 'BMS API' })
 })
 
+app.post('/api/newsletter', (req, res) => {
+  const email = String(req.body.email || '').trim().toLocaleLowerCase()
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(email)) {
+    return res.status(400).json({ message: 'Enter a valid email address' })
+  }
+  const subscribers = readJson(newsletterSubscribersFile, [])
+  if (subscribers.some((subscriber) => subscriber.email === email)) {
+    return res.json({ subscribed: true, alreadySubscribed: true })
+  }
+  subscribers.push({ email, subscribedAt: new Date().toISOString() })
+  writeJson(newsletterSubscribersFile, subscribers)
+  return res.status(201).json({ subscribed: true, alreadySubscribed: false })
+})
+
 app.get('/api/push/public-key', (_req, res) => {
   if (!webPushConfigured) return res.status(503).json({ message: 'Web Push is not configured. Set VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY in the server .env file.' })
   return res.json({ publicKey: vapidPublicKey })
@@ -630,7 +687,7 @@ app.delete('/api/push/subscribe', requireRole('customer', 'seller'), (req, res) 
   return res.json({ subscribed: false })
 })
 
-app.post('/api/auth/login', async (req, res) => {
+app.post('/api/auth/login', (req, res) => {
   const identifier = String(req.body.identifier ?? req.body.email ?? req.body.phone ?? '').trim()
   const emailIdentifier = identifier.toLowerCase()
   const phoneIdentifier = normalizePhone(identifier)
@@ -654,85 +711,6 @@ app.post('/api/auth/login', async (req, res) => {
   if (!user.referralCode) {
     user.referralCode = createReferralCode()
     writeJson(usersFile, users)
-  }
-  if (user.role === 'admin') {
-    const isLoopbackRequest = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress)
-    if (process.env.BMS_ADMIN_OTP_BYPASS === 'true' &&
-        process.env.NODE_ENV !== 'production' &&
-        isLoopbackRequest) {
-      console.warn('Admin OTP bypass is enabled for a local development request')
-      return res.json(createSession(user))
-    }
-    if (!mailTransport) {
-      return res.status(503).json({ message: 'Admin email OTP is not configured. Set SMTP_USER and SMTP_APP_PASSWORD in the local .env file.' })
-    }
-
-    const now = Date.now()
-    const nextAllowedAt = adminOtpSendCooldowns.get(user.email) || 0
-    if (now < nextAllowedAt) {
-      res.set('Retry-After', String(Math.ceil((nextAllowedAt - now) / 1000)))
-      return res.status(429).json({ message: 'Please wait before requesting another admin code.' })
-    }
-
-    const otp = String(crypto.randomInt(100000, 1000000))
-    const challengeId = crypto.randomBytes(32).toString('hex')
-    const expiresAt = now + 5 * 60 * 1000
-    adminOtpSendCooldowns.set(user.email, now + 60 * 1000)
-    try {
-      await mailTransport.sendMail({
-        from: process.env.SMTP_FROM?.trim() || smtpUser,
-        to: user.email,
-        subject: 'BMS admin login verification code',
-        text: `Your BMS admin login code is ${otp}. It expires in 5 minutes. If you did not request this, ignore this email.`,
-      })
-    } catch (error) {
-      adminOtpSendCooldowns.delete(user.email)
-      console.error('Could not send admin login OTP:', error.message)
-      return res.status(502).json({ message: 'Could not send the admin OTP email. Check the Gmail SMTP settings.' })
-    }
-
-    const previousChallengeId = pendingAdminOtpByEmail.get(user.email)
-    if (previousChallengeId) pendingAdminOtps.delete(previousChallengeId)
-    pendingAdminOtps.set(challengeId, {
-      email: user.email,
-      userId: user.id,
-      otpHash: crypto.createHash('sha256').update(otp).digest('hex'),
-      expiresAt,
-      attempts: 0,
-    })
-    pendingAdminOtpByEmail.set(user.email, challengeId)
-    return res.json({ requiresOtp: true, challengeId })
-  }
-
-  return res.json(createSession(user))
-})
-
-app.post('/api/auth/admin-otp/verify', (req, res) => {
-  const challengeId = String(req.body.challengeId || '')
-  const code = String(req.body.code || '').trim()
-  const challenge = pendingAdminOtps.get(challengeId)
-  if (!challenge) return res.status(404).json({ message: 'OTP session not found. Sign in again.' })
-  if (Date.now() >= challenge.expiresAt) {
-    removeAdminOtpChallenge(challengeId, challenge)
-    return res.status(410).json({ message: 'OTP expired. Sign in again to get a new code.' })
-  }
-  if (!/^\d{6}$/.test(code)) return res.status(400).json({ message: 'Enter the 6-digit OTP from your email.' })
-
-  const codeHash = crypto.createHash('sha256').update(code).digest()
-  const expectedHash = Buffer.from(challenge.otpHash, 'hex')
-  if (!crypto.timingSafeEqual(codeHash, expectedHash)) {
-    challenge.attempts += 1
-    if (challenge.attempts >= 5) {
-      removeAdminOtpChallenge(challengeId, challenge)
-      return res.status(429).json({ message: 'Too many incorrect OTP attempts. Sign in again.' })
-    }
-    return res.status(401).json({ message: 'Incorrect OTP. Check your email and try again.' })
-  }
-
-  const user = readJson(usersFile, []).find((item) => item.id === challenge.userId)
-  removeAdminOtpChallenge(challengeId, challenge)
-  if (!user || user.role !== 'admin' || user.status !== 'Active') {
-    return res.status(403).json({ message: 'This admin account is no longer active.' })
   }
   return res.json(createSession(user))
 })
@@ -1149,7 +1127,10 @@ app.get('/api/bundles', (_req, res) => {
   return res.json(bundles)
 })
 
-app.get('/api/pickup-points', (_req, res) => res.json(pickupPoints))
+app.get('/api/pickup-points', (_req, res) => {
+  const settings = readJson(settingsFile, {})
+  return res.json(Array.isArray(settings.pickupPoints) ? settings.pickupPoints : defaultPickupPoints)
+})
 
 app.get('/api/store', (_req, res) => {
   const settings = readJson(settingsFile, {})
@@ -1158,7 +1139,10 @@ app.get('/api/store', (_req, res) => {
     deliveryFee: settings.deliveryFee,
     freeDeliveryMinimum: settings.freeDeliveryMinimum,
     deliveryZones: getDeliveryZones(settings),
+    categories: Array.isArray(settings.categories) ? settings.categories : defaultCategories,
+    heroSlides: Array.isArray(settings.heroSlides) ? settings.heroSlides : defaultHeroSlides,
     openBoxDeliveryEnabled: settings.openBoxDeliveryEnabled !== false,
+    maintenanceMode: settings.maintenanceMode === true,
     supportEmail: settings.supportEmail,
     supportPhone: settings.supportPhone,
   })
@@ -1416,8 +1400,10 @@ const createOrderForRequest = (req, { paymentMethod = 'Cash on Delivery', status
       (fulfillmentMethod === 'digital' && !allDigital)) {
     return { error: { status: 400, message: 'Choose a valid fulfillment method' } }
   }
+  const settings = readJson(settingsFile, {})
   const deliveryAddress = String(address || '').trim()
-  const pickupPoint = pickupPoints.find((point) => point.id === req.body.pickupPointId)
+  const availablePickupPoints = Array.isArray(settings.pickupPoints) ? settings.pickupPoints : defaultPickupPoints
+  const pickupPoint = availablePickupPoints.find((point) => point.id === req.body.pickupPointId)
   const deliveryDate = String(req.body.deliveryDate || '')
   const deliveryWindow = String(req.body.deliveryWindow || '')
   const parsedDeliveryDate = new Date(`${deliveryDate}T00:00:00Z`)
@@ -1554,7 +1540,6 @@ const createOrderForRequest = (req, { paymentMethod = 'Cash on Delivery', status
     couponDiscount = Math.round(subtotal * coupon.discountPercent / 100)
   }
   bundleDiscount = Math.min(bundleDiscount, Math.max(0, subtotal - couponDiscount))
-  const settings = readJson(settingsFile, {})
   const freeDeliveryMinimum = Number(settings.freeDeliveryMinimum)
   const deliveryArea = String(req.body.deliveryArea || 'Other').trim()
   const deliveryZones = getDeliveryZones(settings)
@@ -1714,6 +1699,9 @@ const createOrderForRequest = (req, { paymentMethod = 'Cash on Delivery', status
 }
 
 app.post('/api/orders', async (req, res) => {
+  if (readJson(settingsFile, {}).maintenanceMode === true) {
+    return res.status(503).json({ message: 'The store is temporarily unavailable for maintenance' })
+  }
   if (req.body.paymentMethod && req.body.paymentMethod !== 'Cash on Delivery') {
     return res.status(400).json({ message: 'Online payments must be completed through the payment gateway' })
   }
@@ -1874,6 +1862,9 @@ const markPaymentSuccessful = async (valId, orderId, callbackToken) => {
 }
 
 app.post('/api/payments/sslcommerz/init', async (req, res) => {
+  if (readJson(settingsFile, {}).maintenanceMode === true) {
+    return res.status(503).json({ message: 'The store is temporarily unavailable for maintenance' })
+  }
   if (!sslCommerzStoreId || !sslCommerzStorePassword) {
     return res.status(503).json({ message: 'SSLCOMMERZ sandbox credentials are not configured on the server' })
   }
@@ -3810,6 +3801,9 @@ app.get('/api/admin/settings', requireRole('admin'), (_req, res) => {
   return res.json({
     ...settings,
     deliveryZones: getDeliveryZones(settings),
+    categories: Array.isArray(settings.categories) ? settings.categories : defaultCategories,
+    heroSlides: Array.isArray(settings.heroSlides) ? settings.heroSlides : defaultHeroSlides,
+    pickupPoints: Array.isArray(settings.pickupPoints) ? settings.pickupPoints : defaultPickupPoints,
     openBoxDeliveryEnabled: settings.openBoxDeliveryEnabled !== false,
     sponsoredListingRatePerDay: Number(settings.sponsoredListingRatePerDay ?? 100),
   })
@@ -3833,6 +3827,56 @@ app.put('/api/admin/settings', requireRole('admin'), (req, res) => {
       new Set(deliveryZones.map((zone) => zone.area.trim().toLocaleLowerCase())).size !== deliveryZones.length) {
     return res.status(400).json({ message: 'Delivery areas must have unique names and valid non-negative fees' })
   }
+  const categories = req.body.categories ?? current.categories ?? defaultCategories
+  if (!Array.isArray(categories) || !categories.length || categories.length > 50 ||
+      categories.some((category) => !category || typeof category.name !== 'string' || !category.name.trim() ||
+        category.name.trim().length > 50 || typeof category.icon !== 'string' || !category.icon.trim() ||
+        category.icon.length > 24 ||
+        (category.labelEn !== undefined && (typeof category.labelEn !== 'string' || category.labelEn.trim().length > 60)) ||
+        (category.labelBn !== undefined && (typeof category.labelBn !== 'string' || category.labelBn.trim().length > 60))) ||
+      new Set(categories.map((category) => category.name.trim().toLocaleLowerCase())).size !== categories.length) {
+    return res.status(400).json({ message: 'Categories need unique names, icons, and valid bilingual labels' })
+  }
+  const normalizedCategories = categories.map((category) => ({
+    name: category.name.trim(),
+    icon: category.icon.trim(),
+    labelEn: String(category.labelEn || category.name).trim(),
+    labelBn: String(category.labelBn || category.labelEn || category.name).trim(),
+  }))
+  const heroSlides = req.body.heroSlides ?? current.heroSlides ?? defaultHeroSlides
+  const validSlideImage = (image) => {
+    if (typeof image !== 'string' || !image.trim()) return false
+    try {
+      return ['http:', 'https:'].includes(new URL(image).protocol)
+    } catch {
+      return image.startsWith('/api/uploads/')
+    }
+  }
+  if (!Array.isArray(heroSlides) || heroSlides.length > 12 ||
+      heroSlides.some((slide) => !slide || typeof slide.id !== 'string' || !/^[a-z0-9-]{1,50}$/u.test(slide.id) ||
+        typeof slide.title !== 'string' || !slide.title.trim() || slide.title.trim().length > 120 ||
+        typeof slide.offer !== 'string' || slide.offer.trim().length > 120 ||
+        typeof slide.eyebrow !== 'string' || slide.eyebrow.trim().length > 60 ||
+        typeof slide.discount !== 'string' || slide.discount.trim().length > 20 ||
+        typeof slide.category !== 'string' || !normalizedCategories.some((category) => category.name === slide.category) ||
+        !validSlideImage(slide.image) ||
+        (slide.titleBn !== undefined && (typeof slide.titleBn !== 'string' || slide.titleBn.length > 120)) ||
+        (slide.offerBn !== undefined && (typeof slide.offerBn !== 'string' || slide.offerBn.length > 120)) ||
+        (slide.eyebrowBn !== undefined && (typeof slide.eyebrowBn !== 'string' || slide.eyebrowBn.length > 60)) ||
+        (slide.imageAlt !== undefined && (typeof slide.imageAlt !== 'string' || slide.imageAlt.length > 200)) ||
+        (slide.imageAltBn !== undefined && (typeof slide.imageAltBn !== 'string' || slide.imageAltBn.length > 200))) ||
+      new Set(heroSlides.map((slide) => slide.id)).size !== heroSlides.length) {
+    return res.status(400).json({ message: 'Homepage promotions need unique IDs, valid text, categories, and HTTP(S) images' })
+  }
+  const pickupPoints = req.body.pickupPoints ?? current.pickupPoints ?? defaultPickupPoints
+  if (!Array.isArray(pickupPoints) || !pickupPoints.length || pickupPoints.length > 100 ||
+      pickupPoints.some((point) => !point || typeof point.id !== 'string' || !/^[a-z0-9-]{1,60}$/u.test(point.id) ||
+        typeof point.name !== 'string' || !point.name.trim() || point.name.trim().length > 100 ||
+        typeof point.address !== 'string' || !point.address.trim() || point.address.trim().length > 200 ||
+        typeof point.city !== 'string' || !point.city.trim() || point.city.trim().length > 80) ||
+      new Set(pickupPoints.map((point) => point.id)).size !== pickupPoints.length) {
+    return res.status(400).json({ message: 'Pickup points need unique IDs, names, addresses, and cities' })
+  }
   if (req.body.openBoxDeliveryEnabled !== undefined && typeof req.body.openBoxDeliveryEnabled !== 'boolean') {
     return res.status(400).json({ message: 'Open-box delivery setting must be true or false' })
   }
@@ -3844,6 +3888,27 @@ app.put('/api/admin/settings', requireRole('admin'), (req, res) => {
     deliveryFee,
     freeDeliveryMinimum,
     deliveryZones: deliveryZones.map((zone) => ({ area: zone.area.trim(), fee: Number(zone.fee) })),
+    categories: normalizedCategories,
+    heroSlides: heroSlides.map((slide) => ({
+      id: slide.id,
+      eyebrow: slide.eyebrow.trim(),
+      eyebrowBn: String(slide.eyebrowBn || slide.eyebrow).trim(),
+      title: slide.title.trim(),
+      titleBn: String(slide.titleBn || slide.title).trim(),
+      offer: slide.offer.trim(),
+      offerBn: String(slide.offerBn || slide.offer).trim(),
+      discount: slide.discount.trim(),
+      category: slide.category,
+      image: slide.image.trim(),
+      imageAlt: String(slide.imageAlt || slide.title).trim(),
+      imageAltBn: String(slide.imageAltBn || slide.imageAlt || slide.title).trim(),
+    })),
+    pickupPoints: pickupPoints.map((point) => ({
+      id: point.id,
+      name: point.name.trim(),
+      address: point.address.trim(),
+      city: point.city.trim(),
+    })),
     openBoxDeliveryEnabled: req.body.openBoxDeliveryEnabled ?? current.openBoxDeliveryEnabled ?? true,
     sponsoredListingRatePerDay,
     maintenanceMode: Boolean(req.body.maintenanceMode),

@@ -5,51 +5,6 @@ import MarketplaceFeatures from './MarketplaceFeatures.jsx'
 import QRCode from 'qrcode'
 import { createInvoiceHtml } from './invoice.js'
 
-const categories = [
-  { name: 'Mobile', icon: '📱' },
-  { name: 'Fashion', icon: '👕' },
-  { name: 'Beauty', icon: '💄' },
-  { name: 'Home', icon: '🏠' },
-  { name: 'Electronics', icon: '🎧' },
-  { name: 'Grocery', icon: '🛒' },
-  { name: 'Sports', icon: '⚽' },
-  { name: 'Kids', icon: '🧸' },
-]
-const categoryStripOverrides = {
-  Mobile: { en: 'Gadgets', bn: 'গ্যাজেট', icon: '⌚' },
-  Fashion: { en: 'Clothing', bn: 'পোশাক', icon: '👔' },
-  Beauty: { en: 'Cosmetics', bn: 'কসমেটিকস', icon: '💄' },
-  Home: { en: 'Home Decor', bn: 'হোম ডেকর', icon: '🛋️' },
-}
-const heroSlides = [
-  {
-    eyebrow: 'MEGA SALE',
-    title: 'Unmissable offers for you',
-    offer: 'Up to 50% off',
-    discount: '50%',
-    category: 'Mobile',
-    image: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=720&q=90',
-    imageAlt: 'Featured smartphone',
-  },
-  {
-    eyebrow: 'FASHION WEEK',
-    title: 'Style Your Everyday',
-    offer: 'Up to 60% off',
-    discount: '60%',
-    category: 'Fashion',
-    image: 'https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=720&q=90',
-    imageAlt: 'Fashion collection',
-  },
-  {
-    eyebrow: 'SUPER SAVERS',
-    title: 'Home & Living',
-    offer: 'Free delivery',
-    discount: 'FREE',
-    category: 'Home',
-    image: 'https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=720&q=90',
-    imageAlt: 'Home and living collection',
-  },
-]
 const trustBenefits = [
   {
     title: 'Original products',
@@ -86,6 +41,7 @@ const getCreatorAttributionSlug = () => {
   }
 }
 const deliveryWindows = ['09:00-12:00', '12:00-15:00', '15:00-18:00']
+const currentYear = new Date().getFullYear()
 const informationPages = {
   'seller-policy': {
     title: { en: 'Seller Policy', bn: 'বিক্রেতা নীতিমালা' },
@@ -351,6 +307,7 @@ const banglaText = {
   'Top Rated': 'সেরা রেটিং',
   'Add to wishlist': 'পছন্দের তালিকায় যোগ করুন',
   'Add to Cart': 'কার্টে যোগ করুন',
+  'Order Now': 'এখনই অর্ডার করুন',
   'Load More Products': 'আরও পণ্য দেখুন',
   'Curated for you': 'আপনার জন্য বাছাই করা',
   'Shop by Collection': 'কালেকশন অনুযায়ী কিনুন',
@@ -361,6 +318,9 @@ const banglaText = {
   'Kitchen Stories': 'রান্নাঘরের পণ্য',
   'BMS Mobile App': 'BMS মোবাইল অ্যাপ',
   'Shop faster, anywhere': 'যেকোনো জায়গায় দ্রুত কেনাকাটা',
+  'Progressive Web App': 'প্রগ্রেসিভ ওয়েব অ্যাপ',
+  'Install BMS on your home screen for quick access. Notifications depend on browser support and server setup.': 'দ্রুত ব্যবহারের জন্য BMS ফোনের হোম স্ক্রিনে ইনস্টল করুন। নোটিফিকেশনের জন্য ব্রাউজার সমর্থন ও সার্ভার সেটআপ প্রয়োজন।',
+  'Use your browser menu to add BMS to your home screen.': 'ব্রাউজারের মেনু থেকে BMS হোম স্ক্রিনে যোগ করুন।',
   'Exclusive app-only deals, order updates and secure checkout.': 'অ্যাপে বিশেষ অফার, অর্ডারের আপডেট এবং নিরাপদ চেকআউট।',
   'Shopping Made Better': 'আরও সহজ কেনাকাটা',
   'Previous slide': 'আগের স্লাইড',
@@ -577,6 +537,32 @@ const banglaText = {
   'Old price': 'আগের দাম',
   Stock: 'স্টক',
   'Image URL': 'ছবির লিংক',
+  'Delivery areas and fees': 'ডেলিভারি এলাকা ও চার্জ',
+  'Add delivery area': 'ডেলিভারি এলাকা যোগ করুন',
+  Area: 'এলাকা',
+  'Homepage categories': 'হোমপেজের ক্যাটাগরি',
+  'Add category': 'ক্যাটাগরি যোগ করুন',
+  'Category name': 'ক্যাটাগরির নাম',
+  Icon: 'আইকন',
+  'English label': 'ইংরেজি নাম',
+  'Bengali label': 'বাংলা নাম',
+  'Homepage promotions': 'হোমপেজের প্রমোশন',
+  'Add promotion': 'প্রমোশন যোগ করুন',
+  'Select category': 'ক্যাটাগরি বাছুন',
+  'Eyebrow (English)': 'ছোট শিরোনাম (ইংরেজি)',
+  'Eyebrow (Bengali)': 'ছোট শিরোনাম (বাংলা)',
+  'Title (English)': 'শিরোনাম (ইংরেজি)',
+  'Title (Bengali)': 'শিরোনাম (বাংলা)',
+  'Offer (English)': 'অফার (ইংরেজি)',
+  'Offer (Bengali)': 'অফার (বাংলা)',
+  'Discount badge': 'ছাড়ের লেবেল',
+  'Image alt text (English)': 'ছবির বিকল্প লেখা (ইংরেজি)',
+  'Image alt text (Bengali)': 'ছবির বিকল্প লেখা (বাংলা)',
+  'Pickup points': 'পিকআপ পয়েন্ট',
+  'Add pickup point': 'পিকআপ পয়েন্ট যোগ করুন',
+  'Pickup name': 'পিকআপ পয়েন্টের নাম',
+  'Optional Bengali and image text': 'ঐচ্ছিক বাংলা ও ছবির লেখা',
+  Address: 'ঠিকানা',
   'Choose image from device': 'ডিভাইস থেকে ছবি বাছুন',
   'Selected product image preview': 'নির্বাচিত ছবির প্রিভিউ',
   'Remove image': 'ছবি সরান',
@@ -585,6 +571,13 @@ const banglaText = {
   'Image URL or uploaded image is required': 'ছবির লিংক দিন অথবা ডিভাইস থেকে ছবি বাছুন',
   'Review photo (optional)': 'রিভিউর ছবি (ঐচ্ছিক)',
   'Save Product': 'পণ্য সংরক্ষণ',
+  'Enter a valid email address': 'সঠিক ইমেইল ঠিকানা লিখুন',
+  'Please correct the following before saving:': 'সংরক্ষণের আগে নিচের বিষয়গুলো ঠিক করুন:',
+  'Digital products cannot also be pre-orders': 'ডিজিটাল পণ্য প্রি-অর্ডার হতে পারে না',
+  'Pre-order quantity limit must be between 1 and 10,000': 'প্রি-অর্ডারের পরিমাণ ১ থেকে ১০,০০০-এর মধ্যে হতে হবে',
+  'Add up to 12 valid HTTP(S) or BMS-upload gallery image URLs': 'গ্যালারিতে সর্বোচ্চ ১২টি বৈধ HTTP(S) বা BMS-এ আপলোড করা ছবির লিংক দিন',
+  'Enter the size chart as valid JSON': 'সাইজ চার্ট সঠিক JSON ফরম্যাটে লিখুন',
+  'Each size-chart row needs a size and valid height/weight ranges': 'সাইজ চার্টের প্রতিটি সারিতে সাইজ এবং সঠিক উচ্চতা/ওজনের সীমা দিন',
   'Support conversations': 'সাপোর্ট কথোপকথন',
   'No customer chats yet.': 'এখনও কোনো কাস্টমার মেসেজ নেই।',
   'No messages': 'কোনো মেসেজ নেই',
@@ -613,11 +606,6 @@ const banglaText = {
   'Create Account': 'অ্যাকাউন্ট তৈরি করুন',
   'New to BMS? Create account': 'BMS-এ নতুন? অ্যাকাউন্ট খুলুন',
   'Already have an account? Login': 'আগে অ্যাকাউন্ট আছে? লগইন করুন',
-  'Verify admin email': 'অ্যাডমিন ইমেইল যাচাই করুন',
-  'We sent a 6-digit code to your email. It expires in 5 minutes.': 'আপনার ইমেইলে ৬ সংখ্যার কোড পাঠানো হয়েছে। কোডটি ৫ মিনিট বৈধ থাকবে।',
-  '6-digit OTP': '৬ সংখ্যার OTP',
-  'Verify and Login': 'যাচাই করে লগইন করুন',
-  'Back to Login': 'লগইনে ফিরে যান',
   Logout: 'লগআউট',
   'Hi! How can we help you today?': 'হ্যালো! কীভাবে সাহায্য করতে পারি?',
   'Search products': 'পণ্য খুঁজুন',
@@ -662,6 +650,19 @@ const banglaText = {
   'Open-box delivery': 'ওপেন-বক্স ডেলিভারি',
   'Open-box delivery lets you inspect the parcel before accepting it.': 'ওপেন-বক্স ডেলিভারিতে গ্রহণের আগে পার্সেল দেখে নিতে পারবেন।',
   'Delivery areas and fees (JSON)': 'ডেলিভারি এলাকা ও চার্জ (JSON)',
+  'Homepage categories (JSON)': 'হোমপেজের ক্যাটাগরি (JSON)',
+  'Homepage promotions (JSON)': 'হোমপেজের প্রমোশন (JSON)',
+  'Pickup points (JSON)': 'পিকআপ পয়েন্ট (JSON)',
+  'Use unique category names with an icon and Bengali/English labels.': 'আলাদা ক্যাটাগরি নাম, একটি আইকন এবং বাংলা/ইংরেজি লেবেল দিন।',
+  'Promotion IDs must be unique and each category must exist above.': 'প্রমোশনের ID আলাদা রাখুন এবং প্রতিটি ক্যাটাগরি উপরের তালিকায় থাকতে হবে।',
+  'Pickup IDs must be unique lowercase letters, numbers, or hyphens.': 'পিকআপ ID আলাদা হতে হবে; ছোট হাতের অক্ষর, সংখ্যা ও হাইফেন ব্যবহার করুন।',
+  'Enter homepage categories as valid JSON': 'হোমপেজের ক্যাটাগরি সঠিক JSON ফরম্যাটে লিখুন',
+  'Enter homepage promotions as valid JSON': 'হোমপেজের প্রমোশন সঠিক JSON ফরম্যাটে লিখুন',
+  'Enter pickup points as valid JSON': 'পিকআপ পয়েন্ট সঠিক JSON ফরম্যাটে লিখুন',
+  'Categories need unique names, icons, and valid bilingual labels': 'ক্যাটাগরির নাম ও আইকন আলাদা হতে হবে এবং বাংলা/ইংরেজি নাম সঠিক হতে হবে',
+  'Homepage promotions need unique IDs, valid text, categories, and HTTP(S) images': 'হোমপেজ প্রমোশনের ID আলাদা রাখুন এবং সঠিক লেখা, ক্যাটাগরি ও HTTP(S) ছবি দিন',
+  'Pickup points need unique IDs, names, addresses, and cities': 'পিকআপ পয়েন্টের ID আলাদা রাখুন এবং নাম, ঠিকানা ও শহর দিন',
+  'No featured promotions are set.': 'এখনো কোনো হোমপেজ প্রমোশন সেট করা হয়নি।',
   'Enter delivery areas as valid JSON': 'ডেলিভারি এলাকা সঠিক JSON ফরম্যাটে লিখুন',
   'Allow pop-ups to print the invoice.': 'চালান প্রিন্ট করতে পপ-আপ চালু করুন।',
   'Could not prepare the invoice': 'চালান প্রস্তুত করা যায়নি',
@@ -674,14 +675,19 @@ const banglaText = {
   'View private KYC': 'ব্যক্তিগত KYC দেখুন',
   'KYC document': 'KYC ডকুমেন্ট',
   'Maintenance mode': 'রক্ষণাবেক্ষণ মোড',
+  'Store maintenance': 'স্টোর রক্ষণাবেক্ষণ চলছে',
+  'Store unavailable': 'স্টোরটি সাময়িকভাবে অনুপলব্ধ',
+  'The store is temporarily unavailable while we make improvements. Please check back soon.': 'আমরা স্টোরে কিছু উন্নয়নের কাজ করছি। অনুগ্রহ করে কিছুক্ষণ পর আবার দেখুন।',
+  'Checking store availability...': 'স্টোরের অবস্থা যাচাই করা হচ্ছে...',
+  'Store status could not be loaded. Please try again later.': 'স্টোরের অবস্থা লোড করা যায়নি। অনুগ্রহ করে পরে আবার চেষ্টা করুন।',
+  'Admin login': 'অ্যাডমিন লগইন',
+  'Admin account required': 'এই পেজে প্রবেশের জন্য অ্যাডমিন অ্যাকাউন্ট প্রয়োজন।',
   'Save Settings': 'সেটিংস সংরক্ষণ',
   'Loading store settings…': 'স্টোর সেটিংস লোড হচ্ছে…',
   conversations: 'টি কথোপকথন',
   'Order ID': 'অর্ডার নম্বর',
   'Phone used at checkout': 'অর্ডারের সময় দেওয়া ফোন নম্বর',
   Placed: 'অর্ডার হয়েছে',
-  'OTP sent to your admin email': 'অ্যাডমিন ইমেইলে OTP পাঠানো হয়েছে',
-  'OTP sent to your admin email.': 'অ্যাডমিন ইমেইলে OTP পাঠানো হয়েছে।',
   'BMS Support': 'BMS সাপোর্ট',
   Reviews: 'টি রিভিউ',
   'Premium quality, fast delivery and 7-day easy return available across Bangladesh.': 'বাংলাদেশজুড়ে উন্নত মান, দ্রুত ডেলিভারি এবং ৭ দিনের সহজ রিটার্ন।',
@@ -695,7 +701,6 @@ const banglaText = {
   'Login successful': 'লগইন সফল হয়েছে',
   'Account created': 'অ্যাকাউন্ট তৈরি হয়েছে',
   'Logged out successfully': 'লগআউট সফল হয়েছে',
-  'OTP verification required': 'ইমেইলে পাঠানো OTP দিয়ে যাচাই করুন',
   'Could not load admin data': 'অ্যাডমিন তথ্য লোড করা যায়নি',
   'Could not load chat messages': 'চ্যাট মেসেজ লোড করা যায়নি',
   'Could not load store settings': 'স্টোর সেটিংস লোড করা যায়নি',
@@ -703,13 +708,6 @@ const banglaText = {
   'Coupon code is invalid or expired': 'কুপন কোডটি ভুল অথবা মেয়াদ শেষ',
   'Invalid email or password': 'ইমেইল অথবা পাসওয়ার্ড ভুল',
   'This account is blocked': 'এই অ্যাকাউন্টটি ব্লক করা হয়েছে',
-  'Admin email OTP is not configured. Set SMTP_USER and SMTP_APP_PASSWORD in the local .env file.': 'অ্যাডমিন OTP ইমেইল সেট করা নেই। .env ফাইলে SMTP_USER ও SMTP_APP_PASSWORD যোগ করুন।',
-  'Could not send the admin OTP email. Check the Gmail SMTP settings.': 'অ্যাডমিন OTP পাঠানো যায়নি। Gmail SMTP সেটিংস যাচাই করুন।',
-  'Enter the 6-digit OTP from your email.': 'ইমেইলে আসা ৬ সংখ্যার OTP লিখুন।',
-  'Incorrect OTP. Check your email and try again.': 'OTP সঠিক নয়। ইমেইল দেখে আবার চেষ্টা করুন।',
-  'OTP expired. Sign in again to get a new code.': 'OTP-এর মেয়াদ শেষ। নতুন কোড পেতে আবার লগইন করুন।',
-  'OTP session not found. Sign in again.': 'OTP সেশন পাওয়া যায়নি। আবার লগইন করুন।',
-  'Too many incorrect OTP attempts. Sign in again.': 'অনেকবার ভুল OTP দেওয়া হয়েছে। আবার লগইন করুন।',
   'This admin account is no longer active.': 'এই অ্যাডমিন অ্যাকাউন্টটি আর সক্রিয় নেই।',
   'This account is not an admin': 'এই অ্যাকাউন্টটি অ্যাডমিন নয়',
   'This account is not a seller': 'এই অ্যাকাউন্টটি সেলার নয়',
@@ -717,7 +715,6 @@ const banglaText = {
   'This email is already registered': 'এই ইমেইল দিয়ে অ্যাকাউন্ট রয়েছে',
   'Login required': 'লগইন করতে হবে',
   'You do not have permission to access this panel': 'এই প্যানেল ব্যবহারের অনুমতি নেই',
-  'Please wait before requesting another admin code.': 'নতুন অ্যাডমিন কোডের জন্য অনুগ্রহ করে কিছুক্ষণ অপেক্ষা করুন।',
   'Order placed! Order ID:': 'অর্ডার সফল! অর্ডার নম্বর:',
   'Bangladesh’s trusted online marketplace. Shop securely with fast delivery and easy returns.': 'বাংলাদেশের বিশ্বস্ত অনলাইন মার্কেটপ্লেস। নিরাপদ কেনাকাটা, দ্রুত ডেলিভারি ও সহজ রিটার্ন।',
   'Account registered': 'অ্যাকাউন্ট নিবন্ধিত হয়েছে',
@@ -736,6 +733,7 @@ const banglaText = {
   'Remove from wishlist': 'পছন্দের তালিকা থেকে সরান',
   'Display currency': 'মুদ্রা দেখুন',
   'Install app': 'অ্যাপ ইনস্টল করুন',
+  'Subscribing…': 'সাবস্ক্রাইব হচ্ছে…',
   'Marketplace features': 'মার্কেটপ্লেস ফিচার',
   'More features': 'আরও ফিচার',
   'Seller stores': 'সেলার স্টোর',
@@ -1006,169 +1004,6 @@ const banglaCategories = {
   Kids: 'শিশু',
 }
 
-const initialProducts = [
-  {
-    id: 1,
-    name: 'Smartphone 5G 128GB',
-    category: 'Mobile',
-    price: 18999,
-    oldPrice: 22999,
-    discount: 17,
-    rating: 4.8,
-    image: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=600&q=80',
-  },
-  {
-    id: 2,
-    name: 'Wireless Noise-Cancelling Headphones',
-    category: 'Electronics',
-    price: 2499,
-    oldPrice: 3999,
-    discount: 38,
-    rating: 4.6,
-    image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80',
-  },
-  {
-    id: 3,
-    name: 'Premium Casual Sneakers',
-    category: 'Fashion',
-    price: 1299,
-    oldPrice: 1999,
-    discount: 35,
-    rating: 4.7,
-    image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80',
-  },
-  {
-    id: 4,
-    name: 'Smart Watch Series 8',
-    category: 'Electronics',
-    price: 3499,
-    oldPrice: 4999,
-    discount: 30,
-    rating: 4.5,
-    image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80',
-  },
-  {
-    id: 5,
-    name: 'Minimalist Table Lamp',
-    category: 'Home',
-    price: 899,
-    oldPrice: 1499,
-    discount: 40,
-    rating: 4.4,
-    image: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=600&q=80',
-  },
-  {
-    id: 6,
-    name: 'Hydrating Skincare Gift Set',
-    category: 'Beauty',
-    price: 1599,
-    oldPrice: 2199,
-    discount: 27,
-    rating: 4.9,
-    image: 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=600&q=80',
-  },
-  {
-    id: 7,
-    name: 'Classic Leather Backpack',
-    category: 'Fashion',
-    price: 1799,
-    oldPrice: 2499,
-    discount: 28,
-    rating: 4.6,
-    image: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=600&q=80',
-  },
-  {
-    id: 8,
-    name: 'Professional Gaming Controller',
-    category: 'Electronics',
-    price: 2199,
-    oldPrice: 2999,
-    discount: 27,
-    rating: 4.8,
-    image: 'https://images.unsplash.com/photo-1592840496694-26d035b52b48?auto=format&fit=crop&w=600&q=80',
-  },
-  {
-    id: 9,
-    name: 'Portable Bluetooth Speaker',
-    category: 'Electronics',
-    price: 1899,
-    oldPrice: 2799,
-    discount: 32,
-    rating: 4.5,
-    image: 'https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=600&q=80',
-  },
-  {
-    id: 10,
-    name: 'Men Premium Cotton Polo',
-    category: 'Fashion',
-    price: 699,
-    oldPrice: 999,
-    discount: 30,
-    rating: 4.4,
-    image: 'https://images.unsplash.com/photo-1625910513413-5fc45f132b67?auto=format&fit=crop&w=600&q=80',
-  },
-  {
-    id: 11,
-    name: 'Automatic Drip Coffee Maker',
-    category: 'Home',
-    price: 2299,
-    oldPrice: 3299,
-    discount: 30,
-    rating: 4.7,
-    image: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=600&q=80',
-  },
-  {
-    id: 12,
-    name: 'Natural Vitamin C Serum',
-    category: 'Beauty',
-    price: 549,
-    oldPrice: 799,
-    discount: 31,
-    rating: 4.8,
-    image: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&q=80',
-  },
-  {
-    id: 13,
-    name: 'Pro Training Football',
-    category: 'Sports',
-    price: 999,
-    oldPrice: 1499,
-    discount: 33,
-    rating: 4.6,
-    image: 'https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=600&q=80',
-  },
-  {
-    id: 14,
-    name: 'Organic Family Grocery Box',
-    category: 'Grocery',
-    price: 1199,
-    oldPrice: 1499,
-    discount: 20,
-    rating: 4.9,
-    image: 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=600&q=80',
-  },
-  {
-    id: 15,
-    name: 'Kids Educational Learning Set',
-    category: 'Kids',
-    price: 849,
-    oldPrice: 1299,
-    discount: 35,
-    rating: 4.7,
-    image: 'https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=600&q=80',
-  },
-  {
-    id: 16,
-    name: 'Dual Camera Action Cam',
-    category: 'Electronics',
-    price: 4999,
-    oldPrice: 6999,
-    discount: 29,
-    rating: 4.6,
-    image: 'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=600&q=80',
-  },
-]
-
 const taka = (amount) => {
   const currency = localStorage.getItem('bms-currency') === 'USD' ? 'USD' : 'BDT'
   const locale = localStorage.getItem('bms-language') === 'bn' ? 'bn-BD' : currency === 'USD' ? 'en-US' : 'en-BD'
@@ -1195,6 +1030,150 @@ function Icon({ name, size = 20 }) {
   )
 }
 
+function StoreSettingsEditors({ adminSettings, t }) {
+  const [deliveryZones, setDeliveryZones] = useState(adminSettings.deliveryZones || [])
+  const [homepageCategories, setHomepageCategories] = useState(adminSettings.categories || [])
+  const [heroSlides, setHeroSlides] = useState(adminSettings.heroSlides || [])
+  const [pickupPoints, setPickupPoints] = useState(adminSettings.pickupPoints || [])
+
+  const updateEntry = (setter, index, field, value) => {
+    setter((items) => items.map((item, itemIndex) =>
+      itemIndex === index ? { ...item, [field]: value } : item,
+    ))
+  }
+  const removeEntry = (setter, index) => {
+    setter((items) => items.filter((_, itemIndex) => itemIndex !== index))
+  }
+  const nextId = (prefix, items) => {
+    let number = items.length + 1
+    let id = `${prefix}-${number}`
+    while (items.some((item) => item.id === id)) {
+      number += 1
+      id = `${prefix}-${number}`
+    }
+    return id
+  }
+
+  return (
+    <div className="settings-editors">
+      <input type="hidden" name="deliveryZones" value={JSON.stringify(deliveryZones)} />
+      <input type="hidden" name="categories" value={JSON.stringify(homepageCategories)} />
+      <input type="hidden" name="heroSlides" value={JSON.stringify(heroSlides)} />
+      <input type="hidden" name="pickupPoints" value={JSON.stringify(pickupPoints)} />
+
+      <section className="settings-editor">
+        <div className="settings-editor-heading">
+          <h4>{t('Delivery areas and fees')}</h4>
+          <button type="button" onClick={() => setDeliveryZones((items) => [...items, { area: '', fee: 0 }])}>
+            {t('Add delivery area')}
+          </button>
+        </div>
+        <div className="settings-editor-list">
+          {deliveryZones.map((zone, index) => (
+            <article className="settings-editor-card" key={`zone-${index}`}>
+              <label>{t('Area')}<input value={zone.area} maxLength="80" required onChange={(event) => updateEntry(setDeliveryZones, index, 'area', event.target.value)} /></label>
+              <label>{t('Delivery fee')} (৳)<input type="number" min="0" required value={zone.fee} onChange={(event) => updateEntry(setDeliveryZones, index, 'fee', event.target.value)} /></label>
+              <button type="button" className="settings-remove" disabled={deliveryZones.length <= 1} onClick={() => removeEntry(setDeliveryZones, index)}>{t('Remove')}</button>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="settings-editor">
+        <div className="settings-editor-heading">
+          <h4>{t('Homepage categories')}</h4>
+          <button type="button" onClick={() => setHomepageCategories((items) => [...items, { name: '', icon: '', labelEn: '', labelBn: '' }])}>
+            {t('Add category')}
+          </button>
+        </div>
+        <div className="settings-editor-list">
+          {homepageCategories.map((category, index) => (
+            <article className="settings-editor-card" key={`category-${index}`}>
+              <label>{t('Category name')}<input value={category.name} maxLength="50" required onChange={(event) => updateEntry(setHomepageCategories, index, 'name', event.target.value)} /></label>
+              <label>{t('Icon')}<input value={category.icon} maxLength="24" required onChange={(event) => updateEntry(setHomepageCategories, index, 'icon', event.target.value)} /></label>
+              <label>{t('English label')}<input value={category.labelEn || ''} maxLength="60" onChange={(event) => updateEntry(setHomepageCategories, index, 'labelEn', event.target.value)} /></label>
+              <label>{t('Bengali label')}<input value={category.labelBn || ''} maxLength="60" onChange={(event) => updateEntry(setHomepageCategories, index, 'labelBn', event.target.value)} /></label>
+              <button type="button" className="settings-remove" disabled={homepageCategories.length <= 1} onClick={() => removeEntry(setHomepageCategories, index)}>{t('Remove')}</button>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="settings-editor">
+        <div className="settings-editor-heading">
+          <h4>{t('Homepage promotions')}</h4>
+          <button type="button" onClick={() => setHeroSlides((items) => [...items, {
+            id: nextId('promotion', items),
+            eyebrow: '',
+            eyebrowBn: '',
+            title: '',
+            titleBn: '',
+            offer: '',
+            offerBn: '',
+            discount: '',
+            category: homepageCategories[0]?.name || '',
+            image: '',
+            imageAlt: '',
+            imageAltBn: '',
+          }])}>
+            {t('Add promotion')}
+          </button>
+        </div>
+        <div className="settings-editor-list">
+          {heroSlides.map((slide, index) => (
+            <article className="settings-editor-card settings-promotion-card" key={`promotion-${index}`}>
+              <label>{t('Category')}<select value={slide.category} required onChange={(event) => updateEntry(setHeroSlides, index, 'category', event.target.value)}>
+                <option value="">{t('Select category')}</option>
+                {homepageCategories.map((category) => <option key={category.name} value={category.name}>{category.name}</option>)}
+              </select></label>
+              <label>{t('Eyebrow (English)')}<input value={slide.eyebrow} maxLength="60" required onChange={(event) => updateEntry(setHeroSlides, index, 'eyebrow', event.target.value)} /></label>
+              <label>{t('Title (English)')}<input value={slide.title} maxLength="120" required onChange={(event) => updateEntry(setHeroSlides, index, 'title', event.target.value)} /></label>
+              <label>{t('Offer (English)')}<input value={slide.offer} maxLength="120" required onChange={(event) => updateEntry(setHeroSlides, index, 'offer', event.target.value)} /></label>
+              <label>{t('Discount badge')}<input value={slide.discount} maxLength="20" required onChange={(event) => updateEntry(setHeroSlides, index, 'discount', event.target.value)} /></label>
+              <label>{t('Image URL')}<input value={slide.image} placeholder="https://..." required onChange={(event) => updateEntry(setHeroSlides, index, 'image', event.target.value)} /></label>
+              <details className="settings-editor-advanced">
+                <summary>{t('Optional Bengali and image text')}</summary>
+                <div className="settings-editor-card-fields">
+                  <label>{t('Eyebrow (Bengali)')}<input value={slide.eyebrowBn || ''} maxLength="60" onChange={(event) => updateEntry(setHeroSlides, index, 'eyebrowBn', event.target.value)} /></label>
+                  <label>{t('Title (Bengali)')}<input value={slide.titleBn || ''} maxLength="120" onChange={(event) => updateEntry(setHeroSlides, index, 'titleBn', event.target.value)} /></label>
+                  <label>{t('Offer (Bengali)')}<input value={slide.offerBn || ''} maxLength="120" onChange={(event) => updateEntry(setHeroSlides, index, 'offerBn', event.target.value)} /></label>
+                  <label>{t('Image alt text (English)')}<input value={slide.imageAlt || ''} maxLength="200" onChange={(event) => updateEntry(setHeroSlides, index, 'imageAlt', event.target.value)} /></label>
+                  <label>{t('Image alt text (Bengali)')}<input value={slide.imageAltBn || ''} maxLength="200" onChange={(event) => updateEntry(setHeroSlides, index, 'imageAltBn', event.target.value)} /></label>
+                </div>
+              </details>
+              <button type="button" className="settings-remove" onClick={() => removeEntry(setHeroSlides, index)}>{t('Remove')}</button>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="settings-editor">
+        <div className="settings-editor-heading">
+          <h4>{t('Pickup points')}</h4>
+          <button type="button" onClick={() => setPickupPoints((items) => [...items, {
+            id: nextId('pickup', items),
+            name: '',
+            address: '',
+            city: '',
+          }])}>
+            {t('Add pickup point')}
+          </button>
+        </div>
+        <div className="settings-editor-list">
+          {pickupPoints.map((point, index) => (
+            <article className="settings-editor-card" key={`pickup-${index}`}>
+              <label>{t('Pickup name')}<input value={point.name} maxLength="100" required onChange={(event) => updateEntry(setPickupPoints, index, 'name', event.target.value)} /></label>
+              <label>{t('Address')}<input value={point.address} maxLength="200" required onChange={(event) => updateEntry(setPickupPoints, index, 'address', event.target.value)} /></label>
+              <label>{t('City')}<input value={point.city} maxLength="80" required onChange={(event) => updateEntry(setPickupPoints, index, 'city', event.target.value)} /></label>
+              <button type="button" className="settings-remove" disabled={pickupPoints.length <= 1} onClick={() => removeEntry(setPickupPoints, index)}>{t('Remove')}</button>
+            </article>
+          ))}
+        </div>
+      </section>
+    </div>
+  )
+}
+
 function App() {
   const [language, setLanguage] = useState(() => localStorage.getItem('bms-language') === 'bn' ? 'bn' : 'en')
   const [currency, setCurrency] = useState(() => localStorage.getItem('bms-currency') === 'USD' ? 'USD' : 'BDT')
@@ -1205,7 +1184,6 @@ function App() {
   const paymentMessageOnLoad = paymentStatusOnLoad
     ? paymentStatusOnLoad === 'success' ? 'Payment confirmed' : 'Payment was not completed'
     : ''
-  const categoryLabel = (category) => language === 'bn' ? banglaCategories[category] || category : category
   const roleLabel = (role) => t(role === 'admin' ? 'Admin' : role === 'seller' ? 'Seller' : 'Customer')
   const tabLabel = (tab) => t(({ overview: 'Overview', applications: 'Seller Requests', users: 'Users', vendors: 'Vendors', payouts: 'Payouts', orders: 'Orders', products: 'Products', settings: 'Settings', chats: 'Support Chat' })[tab] || tab)
   const adminTabs = ['overview', 'applications', 'users', 'vendors', 'payouts', 'orders', 'products', 'settings', 'chats']
@@ -1241,7 +1219,7 @@ function App() {
   const [heroPaused, setHeroPaused] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [selectedTrustInfo, setSelectedTrustInfo] = useState(null)
-  const [products, setProducts] = useState(initialProducts)
+  const [products, setProducts] = useState([])
   const [cart, setCart] = useState(() => {
     try { return JSON.parse(localStorage.getItem('bms-cart') || '[]') } catch { return [] }
   })
@@ -1304,11 +1282,11 @@ function App() {
   const [authMode, setAuthMode] = useState(null)
   const [authSignupType, setAuthSignupType] = useState('customer')
   const [sellerApplicationSubmitted, setSellerApplicationSubmitted] = useState(false)
-  const [authStep, setAuthStep] = useState('credentials')
-  const [otpChallengeId, setOtpChallengeId] = useState('')
   const [sortBy, setSortBy] = useState('popular')
   const [newsletterEmail, setNewsletterEmail] = useState('')
   const [newsletterSubscribed, setNewsletterSubscribed] = useState(false)
+  const [newsletterSubmitting, setNewsletterSubmitting] = useState(false)
+  const [newsletterError, setNewsletterError] = useState('')
   const [minPriceFilter, setMinPriceFilter] = useState('')
   const [maxPriceFilter, setMaxPriceFilter] = useState('')
   const [minRatingFilter, setMinRatingFilter] = useState('')
@@ -1326,8 +1304,32 @@ function App() {
     deliveryFee: 60,
     freeDeliveryMinimum: 2000,
     deliveryZones: [{ area: 'Dhaka', fee: 60 }, { area: 'Chattogram', fee: 100 }, { area: 'Other', fee: 120 }],
+    categories: [],
+    heroSlides: [],
     openBoxDeliveryEnabled: true,
+    maintenanceMode: false,
   })
+  const [storeConfigLoaded, setStoreConfigLoaded] = useState(false)
+  const [storeConfigError, setStoreConfigError] = useState('')
+  const categories = useMemo(() => {
+    const configured = storeConfig.categories || []
+    const configuredNames = new Set(configured.map((category) => category.name.toLocaleLowerCase()))
+    const discovered = [...new Set(products.map((product) => String(product.category || '').trim()).filter(Boolean))]
+      .filter((name) => !configuredNames.has(name.toLocaleLowerCase()))
+      .map((name) => ({ name, icon: '🏷️', labelEn: name, labelBn: banglaCategories[name] || name }))
+    return [...configured, ...discovered]
+  }, [products, storeConfig.categories])
+  const heroSlides = storeConfig.heroSlides || []
+  const categoryLabel = (categoryName) => {
+    const category = categories.find((item) => item.name === categoryName)
+    return language === 'bn'
+      ? category?.labelBn || banglaCategories[categoryName] || categoryName
+      : category?.labelEn || categoryName
+  }
+  const categoryIcon = (categoryName) => categories.find((item) => item.name === categoryName)?.icon || '🏷️'
+  const localizedContent = (content, field) => language === 'bn'
+    ? content[`${field}Bn`] || content[field]
+    : content[field]
   const [myOrders, setMyOrders] = useState([])
   const [savedAddresses, setSavedAddresses] = useState([])
   const [loyaltyInfo, setLoyaltyInfo] = useState(null)
@@ -1367,6 +1369,9 @@ function App() {
   const [featuredReviewIndex, setFeaturedReviewIndex] = useState(0)
   const [authToken, setAuthToken] = useState(() => localStorage.getItem('bms-token') || '')
   const isAdminDashboard = view === 'admin' && currentUser?.role === 'admin'
+  const isMaintenanceView = currentUser?.role !== 'admin' && (
+    !storeConfigLoaded || Boolean(storeConfigError) || storeConfig.maintenanceMode === true
+  )
   const [pendingPanel, setPendingPanel] = useState('')
   const [adminUsers, setAdminUsers] = useState([])
   const [adminApplications, setAdminApplications] = useState([])
@@ -1387,6 +1392,7 @@ function App() {
   const [adminUserFormOpen, setAdminUserFormOpen] = useState(false)
   const [productFormOpen, setProductFormOpen] = useState(false)
   const [adminProductImageDataUrl, setAdminProductImageDataUrl] = useState('')
+  const [adminProductFormErrors, setAdminProductFormErrors] = useState([])
   const [featureTab, setFeatureTab] = useState('compare')
   const [featureSellerId, setFeatureSellerId] = useState('')
   const [chatSessionId] = useState(() => {
@@ -1434,6 +1440,7 @@ function App() {
       setInformationSlug('')
       setView(currentUser?.role === 'admin' && localStorage.getItem('bms-token') ? 'admin' : 'home')
     }
+    handlePopState()
     window.addEventListener('popstate', handlePopState)
     return () => window.removeEventListener('popstate', handlePopState)
   }, [currentUser?.role])
@@ -1485,7 +1492,10 @@ function App() {
         return response.json()
       })
       .then((data) => setProducts(data))
-      .catch(() => setProducts(initialProducts))
+      .catch((error) => {
+        setProducts([])
+        setToast(error.message)
+      })
   }, [])
 
   useEffect(() => {
@@ -1519,12 +1529,12 @@ function App() {
   }, [socialProofPurchases.length])
 
   useEffect(() => {
-    if (reducedMotion || heroPaused) return undefined
+    if (reducedMotion || heroPaused || !heroSlides.length) return undefined
     const timer = window.setInterval(() => {
       setHeroSlideIndex((index) => (index + 1) % heroSlides.length)
     }, 6500)
     return () => window.clearInterval(timer)
-  }, [heroPaused, reducedMotion])
+  }, [heroPaused, reducedMotion, heroSlides.length])
 
   useEffect(() => {
     if (!mobileMenuOpen && !selectedTrustInfo) return undefined
@@ -1657,6 +1667,8 @@ function App() {
       })
       .then((config) => {
         setStoreConfig(config)
+        setStoreConfigError('')
+        setStoreConfigLoaded(true)
         setCheckoutDetails((details) => ({
           ...details,
           deliveryArea: (config.deliveryZones || []).some((zone) =>
@@ -1664,7 +1676,11 @@ function App() {
           ) ? details.deliveryArea : config.deliveryZones?.[0]?.area || 'Other',
         }))
       })
-      .catch((error) => setToast(error.message))
+      .catch((error) => {
+        setStoreConfigError(error.message)
+        setStoreConfigLoaded(true)
+        setToast(error.message)
+      })
   }, [])
 
   useEffect(() => {
@@ -1767,6 +1783,7 @@ function App() {
         if (!response.ok) throw new Error(data.message)
         setCurrentUser(data.user)
         setView((currentView) => {
+          if (informationPages[getInformationSlugFromPath()]) return 'information'
           if (data.user.role === 'admin') return 'admin'
           return currentView === 'admin' ? data.user.role === 'seller' ? 'seller' : 'home' : currentView
         })
@@ -1910,19 +1927,46 @@ function App() {
     )
   }, [products, adminProductSearch])
 
-  const addToCart = (product) => {
+  const isProductOrderable = (product) => {
     const hasNoInventory = product.digital
       ? Number(product.stock) <= 0
       : product.preOrderEnabled
         ? Number(product.preOrderAvailable) <= 0
         : Number.isFinite(Number(product.stock)) && Number(product.stock) <= 0
-    if (hasNoInventory || product.sellerOnVacation) {
+    return !hasNoInventory && !product.sellerOnVacation
+  }
+
+  const addToCart = (product) => {
+    if (!isProductOrderable(product)) {
       setToast(t(product.sellerOnVacation ? 'Seller is on vacation; ordering is temporarily unavailable.' : 'Out of stock'))
-      return
+      return false
     }
     setCart((items) => [...items, product])
     setToast(t('Added to cart'))
     window.setTimeout(() => setToast(''), 2200)
+    return true
+  }
+
+  const orderNow = (product) => {
+    if (!isProductOrderable(product)) {
+      setToast(t(product.sellerOnVacation ? 'Seller is on vacation; ordering is temporarily unavailable.' : 'Out of stock'))
+      return
+    }
+    setCart([product])
+    setCartBundleIds([])
+    setCoupon('')
+    setCouponApplied(null)
+    setPointsToRedeem(0)
+    setGiftCardAmount(0)
+    setGiftWrap(false)
+    setGiftRecipientName('')
+    setGiftMessage('')
+    setFulfillmentMethod('delivery')
+    setPickupPointId('')
+    setDeliveryDate('')
+    setDeliveryWindow('')
+    setSelectedProduct(null)
+    setView('checkout')
   }
 
   const toggleWish = (id) => {
@@ -2444,8 +2488,6 @@ function App() {
       return
     }
     setPendingPanel(panel)
-    setAuthStep('credentials')
-    setOtpChallengeId('')
     setAuthMode('login')
   }
 
@@ -2460,16 +2502,12 @@ function App() {
     }
     setPendingPanel('')
     setAuthSignupType('customer')
-    setAuthStep('credentials')
-    setOtpChallengeId('')
     setAuthMode('login')
   }
 
   const openSellerSignup = () => {
     setPendingPanel('')
     setAuthSignupType('seller')
-    setAuthStep('credentials')
-    setOtpChallengeId('')
     setSellerApplicationSubmitted(false)
     setAuthMode('signup')
   }
@@ -2485,8 +2523,6 @@ function App() {
   const closeAuthModal = () => {
     setAuthMode(null)
     setPendingPanel('')
-    setAuthStep('credentials')
-    setOtpChallengeId('')
     setAuthSignupType('customer')
   }
 
@@ -2511,24 +2547,19 @@ function App() {
     event.preventDefault()
     const formElement = event.currentTarget
     const form = new FormData(formElement)
-    const verifyingOtp = authStep === 'otp'
-    const endpoint = verifyingOtp
-      ? '/api/auth/admin-otp/verify'
-      : authMode === 'login' ? '/api/auth/login' : '/api/auth/signup'
-    const body = verifyingOtp
-      ? { challengeId: otpChallengeId, code: form.get('otp') }
-      : authMode === 'login'
-        ? { identifier: form.get('identifier'), password: form.get('password') }
-        : {
-          name: form.get('name'),
-          identifier: form.get('identifier'),
-          password: form.get('password'),
-          accountType: authSignupType,
-          shopName: form.get('shopName'),
-          shopAddress: form.get('shopAddress'),
-          contactPhone: form.get('contactPhone'),
-          referralCode: form.get('referralCode'),
-        }
+    const endpoint = authMode === 'login' ? '/api/auth/login' : '/api/auth/signup'
+    const body = authMode === 'login'
+      ? { identifier: form.get('identifier'), password: form.get('password') }
+      : {
+        name: form.get('name'),
+        identifier: form.get('identifier'),
+        password: form.get('password'),
+        accountType: authSignupType,
+        shopName: form.get('shopName'),
+        shopAddress: form.get('shopAddress'),
+        contactPhone: form.get('contactPhone'),
+        referralCode: form.get('referralCode'),
+      }
 
     try {
       if (authMode === 'signup' && authSignupType === 'seller') {
@@ -2560,12 +2591,6 @@ function App() {
         setAuthSignupType('customer')
         return
       }
-      if (data.requiresOtp) {
-        setOtpChallengeId(data.challengeId)
-        setAuthStep('otp')
-        setToast(t('OTP sent to your admin email'))
-        return
-      }
       if (pendingPanel === 'admin' && data.user.role !== 'admin') {
         throw new Error('This account is not an admin')
       }
@@ -2582,8 +2607,6 @@ function App() {
       setToast(t(authMode === 'signup' ? 'Account created' : 'Login successful'))
       setView(pendingPanel || (data.user.role === 'admin' ? 'admin' : data.user.role === 'seller' ? 'seller' : 'profile'))
       setPendingPanel('')
-      setAuthStep('credentials')
-      setOtpChallengeId('')
     } catch (error) {
       setToast(t(error.message))
     }
@@ -2641,6 +2664,27 @@ function App() {
     }
   }
 
+  const subscribeNewsletter = async (event) => {
+    event.preventDefault()
+    setNewsletterError('')
+    setNewsletterSubmitting(true)
+    try {
+      const response = await fetch('/api/newsletter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: newsletterEmail }),
+      })
+      const data = await response.json()
+      if (!response.ok) throw new Error(data.message || 'Could not subscribe to the newsletter')
+      setNewsletterSubscribed(true)
+      setNewsletterEmail('')
+    } catch (error) {
+      setNewsletterError(t(error.message))
+    } finally {
+      setNewsletterSubmitting(false)
+    }
+  }
+
   const saveStoreSettings = async (event) => {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
@@ -2648,11 +2692,18 @@ function App() {
     body.deliveryFee = Number(body.deliveryFee)
     body.freeDeliveryMinimum = Number(body.freeDeliveryMinimum)
     body.sponsoredListingRatePerDay = Number(body.sponsoredListingRatePerDay)
-    try {
-      body.deliveryZones = JSON.parse(body.deliveryZones)
-    } catch {
-      setToast(t('Enter delivery areas as valid JSON'))
-      return
+    for (const [field, message] of [
+      ['deliveryZones', 'Enter delivery areas as valid JSON'],
+      ['categories', 'Enter homepage categories as valid JSON'],
+      ['heroSlides', 'Enter homepage promotions as valid JSON'],
+      ['pickupPoints', 'Enter pickup points as valid JSON'],
+    ]) {
+      try {
+        body[field] = JSON.parse(body[field])
+      } catch {
+        setToast(t(message))
+        return
+      }
     }
     body.openBoxDeliveryEnabled = body.openBoxDeliveryEnabled === 'on'
     body.maintenanceMode = body.maintenanceMode === 'on'
@@ -2666,9 +2717,10 @@ function App() {
       if (!response.ok) throw new Error(data.message)
       setAdminSettings(data)
       setStoreConfig(data)
+      setPickupPoints(data.pickupPoints || [])
       setToast('Store settings saved')
     } catch (error) {
-      setToast(error.message)
+      setToast(t(error.message))
     }
   }
 
@@ -2684,6 +2736,50 @@ function App() {
     for (const field of ['preOrderEnabled', 'digital', 'makeOfferEnabled', 'groupBuyEnabled']) {
       body[field] = Boolean(formElement.elements[field]?.checked)
     }
+    const formErrors = []
+    const addFormError = (field, message) => formErrors.push({ field, message })
+    if (body.preOrderEnabled && body.digital) {
+      addFormError('digital', 'Digital products cannot also be pre-orders')
+    }
+    if (body.preOrderEnabled &&
+        (!Number.isInteger(Number(body.preOrderLimit)) || Number(body.preOrderLimit) < 1 || Number(body.preOrderLimit) > 10000)) {
+      addFormError('preOrderLimit', 'Pre-order quantity limit must be between 1 and 10,000')
+    }
+    const galleryImages = String(body.galleryImages || '').split(/\r?\n/u).map((url) => url.trim()).filter(Boolean)
+    const isValidMediaUrl = (value) => {
+      if (value.startsWith('/api/uploads/')) return true
+      try {
+        return ['http:', 'https:'].includes(new URL(value).protocol)
+      } catch {
+        return false
+      }
+    }
+    if (galleryImages.length > 12 || galleryImages.some((url) => !isValidMediaUrl(url))) {
+      addFormError('galleryImages', 'Add up to 12 valid HTTP(S) or BMS-upload gallery image URLs')
+    }
+    if (body.sizeChart) {
+      let sizeChart
+      try {
+        sizeChart = JSON.parse(body.sizeChart)
+      } catch {
+        addFormError('sizeChart', 'Enter the size chart as valid JSON')
+      }
+      if (sizeChart !== undefined && (!Array.isArray(sizeChart) || sizeChart.length > 12 ||
+          sizeChart.some((row) => !row || typeof row.size !== 'string' || !row.size.trim() ||
+            !Number.isFinite(Number(row.minHeight)) || !Number.isFinite(Number(row.maxHeight)) ||
+            !Number.isFinite(Number(row.minWeight)) || !Number.isFinite(Number(row.maxWeight)) ||
+            Number(row.minHeight) > Number(row.maxHeight) || Number(row.minWeight) > Number(row.maxWeight)))) {
+        addFormError('sizeChart', 'Each size-chart row needs a size and valid height/weight ranges')
+      }
+    }
+    if (formErrors.length) {
+      setAdminProductFormErrors(formErrors)
+      const firstInvalidField = formElement.elements.namedItem(formErrors[0].field)
+      firstInvalidField?.closest('details')?.setAttribute('open', '')
+      firstInvalidField?.focus()
+      return
+    }
+    setAdminProductFormErrors([])
     try {
       const response = await fetch('/api/admin/products', {
         method: 'POST',
@@ -2695,8 +2791,10 @@ function App() {
       setProducts((items) => [...items, data])
       setProductFormOpen(false)
       setAdminProductImageDataUrl('')
+      setAdminProductFormErrors([])
       setToast('Product added to the store')
     } catch (error) {
+      setAdminProductFormErrors([{ field: '', message: error.message }])
       setToast(error.message)
     }
   }
@@ -2898,7 +2996,8 @@ function App() {
     order.status === 'Delivered' && order.items.some((item) => item.id === selectedProduct?.id),
   ))
   const hasReviewedSelectedProduct = Boolean(productReviews.some((review) => review.userId === currentUser?.id))
-  const activeHeroSlide = heroSlides[heroSlideIndex]
+  const activeHeroSlide = heroSlides.length ? heroSlides[heroSlideIndex % heroSlides.length] : null
+  const heroSideProducts = products.slice(0, 2)
   const reviewedProductKey = products.filter((product) => Number(product.reviewCount) > 0).slice(0, 8).map((product) => product.id).join(',')
   const featuredReviews = featuredReviewResult.key === reviewedProductKey ? featuredReviewResult.reviews : []
   const featuredReviewsLoading = Boolean(reviewedProductKey && featuredReviewResult.key !== reviewedProductKey)
@@ -2953,6 +3052,28 @@ function App() {
 
   return (
     <div className={`shop${largeText ? ' large-text' : ''}${highContrast ? ' high-contrast' : ''}${reducedMotion ? ' reduced-motion' : ''}`}>
+      {isMaintenanceView && (
+        <main className="maintenance-page" aria-live="polite">
+          <section className="maintenance-card">
+            <img className="brand-logo" src="/bms-logo.jpg" alt="BMS" />
+            <span className="section-kicker">BMS</span>
+            <h1>{storeConfigError
+              ? t('Store unavailable')
+              : storeConfigLoaded
+                ? t('Store maintenance')
+                : t('Checking store availability...')}</h1>
+            <p>{storeConfigError
+              ? t('Store status could not be loaded. Please try again later.')
+              : storeConfigLoaded
+                ? t('The store is temporarily unavailable while we make improvements. Please check back soon.')
+                : t('Checking store availability...')}</p>
+            <button className="primary-btn" type="button" onClick={() => openProtectedPanel('admin')}>
+              {t('Admin login')}
+            </button>
+          </section>
+        </main>
+      )}
+      <div className={isMaintenanceView ? 'maintenance-hidden' : ''}>
       <div className={`topbar${isAdminDashboard ? ' admin-hidden' : ''}`}>
         <div className="container topbar-inner">
           <div className="top-links">
@@ -3174,10 +3295,16 @@ function App() {
                       <h3>{creatorProduct.name}</h3>
                       <div className="rating"><span>★</span> {creatorProduct.rating}</div>
                       <div className="product-price"><strong>{taka(creatorProduct.price)}</strong>{creatorProduct.oldPrice > creatorProduct.price && <del>{taka(creatorProduct.oldPrice)}</del>}</div>
-                      <button type="button" className="primary-btn" onClick={(event) => {
-                        event.stopPropagation()
-                        addToCart(product)
-                      }}>{t('Add to Cart')}</button>
+                      <div className="product-purchase-actions">
+                        <button type="button" className="add-cart" disabled={!isProductOrderable(product)} onClick={(event) => {
+                          event.stopPropagation()
+                          addToCart(product)
+                        }}>{t('Add to Cart')}</button>
+                        <button type="button" className="buy-now" disabled={!isProductOrderable(product)} onClick={(event) => {
+                          event.stopPropagation()
+                          orderNow(product)
+                        }}>{t('Order Now')}</button>
+                      </div>
                     </div>
                   </article>
                 })}
@@ -3200,56 +3327,70 @@ function App() {
                 </button>
               ))}
             </aside>
-            <div className={`hero-banner hero-slide-${heroSlideIndex}`} role="region" aria-label={t('Featured promotions')} aria-roledescription="carousel">
-              <div className="hero-copy">
-                <span className="eyebrow">{t(activeHeroSlide.eyebrow)}</span>
-                <h1>{t(activeHeroSlide.title)}</h1>
-                <p>{t(activeHeroSlide.offer)}</p>
-                <button onClick={() => showProductsFor(activeHeroSlide.category)}>{t('Start shopping')} <span>→</span></button>
+            {activeHeroSlide ? (
+              <div className={`hero-banner hero-slide-${Math.min(heroSlideIndex, 2)}`} role="region" aria-label={t('Featured promotions')} aria-roledescription="carousel">
+                <div className="hero-copy">
+                  <span className="eyebrow">{localizedContent(activeHeroSlide, 'eyebrow')}</span>
+                  <h1>{localizedContent(activeHeroSlide, 'title')}</h1>
+                  <p>{localizedContent(activeHeroSlide, 'offer')}</p>
+                  <button onClick={() => showProductsFor(activeHeroSlide.category)}>{t('Start shopping')} <span>→</span></button>
+                </div>
+                <div className="hero-product">
+                  <div className="sale-tag"><strong>{activeHeroSlide.discount}</strong><span>{activeHeroSlide.discount === 'FREE' ? t('Delivery') : t('OFF')}</span></div>
+                  <img src={activeHeroSlide.image} alt={localizedContent(activeHeroSlide, 'imageAlt')} />
+                </div>
+                {heroSlides.length > 1 && <>
+                  <div className="hero-slide-controls">
+                    <button
+                      type="button"
+                      aria-label={t('Previous slide')}
+                      onClick={() => setHeroSlideIndex((index) => (index - 1 + heroSlides.length) % heroSlides.length)}
+                    >‹</button>
+                    <button
+                      type="button"
+                      aria-label={t(heroPaused ? 'Play slideshow' : 'Pause slideshow')}
+                      onClick={() => setHeroPaused((paused) => !paused)}
+                    >{heroPaused ? '▶' : 'Ⅱ'}</button>
+                    <button
+                      type="button"
+                      aria-label={t('Next slide')}
+                      onClick={() => setHeroSlideIndex((index) => (index + 1) % heroSlides.length)}
+                    >›</button>
+                  </div>
+                  <div className="hero-slide-dots" role="group" aria-label={t('Hero slides')}>
+                    {heroSlides.map((item, index) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        className={index === heroSlideIndex % heroSlides.length ? 'active' : ''}
+                        aria-label={`${t('Go to slide')} ${index + 1}`}
+                        aria-current={index === heroSlideIndex % heroSlides.length ? 'true' : undefined}
+                        onClick={() => setHeroSlideIndex(index)}
+                      />
+                    ))}
+                  </div>
+                </>}
               </div>
-              <div className="hero-product">
-                <div className="sale-tag"><strong>{activeHeroSlide.discount}</strong><span>{activeHeroSlide.discount === 'FREE' ? t('Delivery') : t('OFF')}</span></div>
-                <img src={activeHeroSlide.image} alt={t(activeHeroSlide.imageAlt)} />
-              </div>
-              <div className="hero-slide-controls">
-                <button
-                  type="button"
-                  aria-label={t('Previous slide')}
-                  onClick={() => setHeroSlideIndex((index) => (index - 1 + heroSlides.length) % heroSlides.length)}
-                >‹</button>
-                <button
-                  type="button"
-                  aria-label={t(heroPaused ? 'Play slideshow' : 'Pause slideshow')}
-                  onClick={() => setHeroPaused((paused) => !paused)}
-                >{heroPaused ? '▶' : 'Ⅱ'}</button>
-                <button
-                  type="button"
-                  aria-label={t('Next slide')}
-                  onClick={() => setHeroSlideIndex((index) => (index + 1) % heroSlides.length)}
-                >›</button>
-              </div>
-              <div className="hero-slide-dots" role="group" aria-label={t('Hero slides')}>
-                {heroSlides.map((item, index) => (
-                  <button
-                    key={item.eyebrow}
-                    type="button"
-                    className={index === heroSlideIndex ? 'active' : ''}
-                    aria-label={`${t('Go to slide')} ${index + 1}`}
-                    aria-current={index === heroSlideIndex ? 'true' : undefined}
-                    onClick={() => setHeroSlideIndex(index)}
-                  />
-                ))}
-              </div>
-            </div>
+            ) : <div className="hero-banner hero-banner-empty"><h1>{t('No featured promotions are set.')}</h1></div>}
             <aside className="hero-side">
-              <div className="side-card pink">
-                <div><span>{t('New Arrival')}</span><h3>{t('Fashion')}<br />{t('Collection')}</h3></div>
-                <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=300&q=80" alt="Fashion collection" />
-              </div>
-              <div className="side-card blue">
-                <div><span>{t('Best Deals')}</span><h3>{t('Daily')}<br />{t('Essentials')}</h3></div>
-                <img src="https://images.unsplash.com/photo-1556228578-8c89e6adf883?auto=format&fit=crop&w=300&q=80" alt="Daily essentials" />
-              </div>
+              {heroSideProducts.map((product, index) => (
+                <div
+                  className={`side-card ${index % 2 ? 'blue' : 'pink'}`}
+                  key={product.id}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => openProduct(product)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault()
+                      openProduct(product)
+                    }
+                  }}
+                >
+                  <div><span>{categoryLabel(product.category)}</span><h3>{product.name}</h3></div>
+                  <img src={product.image} alt={product.name} />
+                </div>
+              ))}
             </aside>
           </div>
         </section>
@@ -3274,14 +3415,14 @@ function App() {
               className={activeCategory === category.name ? 'selected' : ''}
               onClick={() => showProductsFor(activeCategory === category.name ? 'All' : category.name)}
             >
-              <span className="category-icon">{categoryStripOverrides[category.name]?.icon || category.icon}</span>
-              <span>{categoryStripOverrides[category.name]?.[language] || categoryLabel(category.name)}</span>
+              <span className="category-icon">{categoryIcon(category.name)}</span>
+              <span>{categoryLabel(category.name)}</span>
             </button>
           ))}
         </section>
 
-        <section className="container campaign-strip">
-          {campaigns.length ? campaigns.slice(0, 3).map((campaign, index) => (
+        {campaigns.length > 0 && <section className="container campaign-strip">
+          {campaigns.slice(0, 3).map((campaign, index) => (
             <button
               key={campaign.id}
               className={`campaign-card campaign-${['orange', 'purple', 'green'][index]}`}
@@ -3295,54 +3436,31 @@ function App() {
               </div>
               <img src={campaign.products[0]?.image || '/bms-logo.jpg'} alt={campaign.title} />
             </button>
-          )) : (
-            <>
-              <button className="campaign-card campaign-orange" onClick={() => showProductsFor('Mobile')}>
-                <div><span>{t('LIMITED OFFER')}</span><h3>{t('Mobile')}<br />{t('Accessories')}</h3><p>{t('From ৳499')}</p></div>
-                <img src="https://images.unsplash.com/photo-1583394838336-acd977736f90?auto=format&fit=crop&w=360&q=80" alt="Mobile accessories" />
-              </button>
-              <button className="campaign-card campaign-purple" onClick={() => showProductsFor('Fashion')}>
-                <div><span>{t('FASHION WEEK')}</span><h3>{t('Style Your Everyday')}</h3><p>{t('Up to 60% off')}</p></div>
-                <img src="https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=360&q=80" alt="Fashion sale" />
-              </button>
-              <button className="campaign-card campaign-green" onClick={() => showProductsFor('Home')}>
-                <div><span>{t('SUPER SAVERS')}</span><h3>{t('Home & Living')}</h3><p>{t('Free delivery')}</p></div>
-                <img src="https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=360&q=80" alt="Home living" />
-              </button>
-            </>
-          )}
-        </section>
+          ))}
+        </section>}
 
-        <section className="container promo-grid">
-          <button className="promo-card promo-fashion" onClick={() => showProductsFor('Fashion')}>
-            <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=900&q=82" alt={t('Fashion Week')} />
-            <div><span>{t('Fashion Week')}</span><h3>{t('New season styles')}</h3><b>{t('Shop now')} →</b></div>
-          </button>
-          <button className="promo-card promo-home" onClick={() => showProductsFor('Home')}>
-            <img src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=900&q=82" alt={t('Smart Living')} />
-            <div><span>{t('Smart Living')}</span><h3>{t('Upgrade your home')}</h3><b>{t('Shop now')} →</b></div>
-          </button>
-        </section>
+        {campaigns.length > 3 && <section className="container promo-grid">
+          {campaigns.slice(3, 5).map((campaign, index) => (
+            <button key={campaign.id} className={`promo-card ${index ? 'promo-home' : 'promo-fashion'}`} onClick={() => showProductsFor('All', campaign.id)}>
+              <img src={campaign.products[0]?.image || '/bms-logo.jpg'} alt={campaign.title} />
+              <div><span>{t(campaign.type === 'flash-sale' ? 'Flash Sale' : 'Special campaign')}</span><h3>{campaign.title}</h3><b>{t('Shop now')} →</b></div>
+            </button>
+          ))}
+        </section>}
 
         <section className="container brand-section">
           <div className="section-heading">
             <div><span className="section-kicker">{t('Featured categories')}</span><h2>{t('Shop by Category')}</h2></div>
           </div>
           <div className="brand-grid">
-            {[
-              ['Mobile', 'https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?auto=format&fit=crop&w=300&q=80'],
-              ['Fashion', 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=300&q=80'],
-              ['Electronics', 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=300&q=80'],
-              ['Home', 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=300&q=80'],
-              ['Beauty', 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=300&q=80'],
-              ['Sports', 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=300&q=80'],
-            ].map(([category, image]) => (
-              <button className="brand-card" key={category} onClick={() => showProductsFor(category)}>
-                <img src={image} alt={categoryLabel(category)} />
-                <strong>{categoryLabel(category)}</strong>
+            {categories.map((category) => {
+              const product = products.find((item) => String(item.category || '').toLocaleLowerCase() === category.name.toLocaleLowerCase())
+              return product && <button className="brand-card" key={category.name} onClick={() => showProductsFor(category.name)}>
+                <img src={product.image} alt={categoryLabel(category.name)} />
+                <strong>{categoryLabel(category.name)}</strong>
                 <span>{t('Shop this category')} →</span>
               </button>
-            ))}
+            })}
           </div>
         </section>
 
@@ -3350,7 +3468,7 @@ function App() {
           <div className="section-heading">
             <div>
               <span className="section-kicker">{t('Just for you')}</span>
-              <h2>{activeCampaign?.title || (activeCategory === 'All' ? featuredFlashCampaign?.title || t('Flash Sale') : t(activeCategory))}</h2>
+              <h2>{activeCampaign?.title || (activeCategory === 'All' ? featuredFlashCampaign?.title || t('Flash Sale') : categoryLabel(activeCategory))}</h2>
             </div>
             {(activeCategory === 'All' || activeCampaign) && countdownCampaign && (
               <div className="flash-timer">
@@ -3413,9 +3531,14 @@ function App() {
                       <strong>{taka(product.price)}</strong>
                       <del>{taka(product.oldPrice)}</del>
                     </div>
-                    <button className="add-cart" disabled={(Number.isFinite(Number(product.stock)) && Number(product.stock) <= 0) || product.sellerOnVacation} onClick={(event) => { event.stopPropagation(); addToCart(product) }}>
-                      <Icon name="bag" size={17} /> {t('Add to Cart')}
-                    </button>
+                    <div className="product-purchase-actions">
+                      <button className="add-cart" disabled={!isProductOrderable(product)} onClick={(event) => { event.stopPropagation(); addToCart(product) }}>
+                        <Icon name="bag" size={17} /> {t('Add to Cart')}
+                      </button>
+                      <button className="buy-now" disabled={!isProductOrderable(product)} onClick={(event) => { event.stopPropagation(); orderNow(product) }}>
+                        {t('Order Now')}
+                      </button>
+                    </div>
                     <button className="compare-product-button" onClick={(event) => { event.stopPropagation(); toggleCompare(product.id) }}>
                       {t(compareIds.includes(product.id) ? 'Remove from comparison' : 'Compare')}
                     </button>
@@ -3496,34 +3619,24 @@ function App() {
               )}
             </section>
 
-            <section className="container collection-section">
+            {bundles.length > 0 && <section className="container collection-section">
               <div className="section-heading">
                 <div><span className="section-kicker">{t('Curated for you')}</span><h2>{t('Shop by Collection')}</h2></div>
                 <button className="view-all" onClick={() => showProductsFor('All')}>{t('See all')} <span>→</span></button>
               </div>
               <div className="collection-grid">
-                {[
-                  ['Work From Home', 'https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=700&q=80'],
-                  ['Active Lifestyle', 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=700&q=80'],
-                  ['Beauty Essentials', 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=700&q=80'],
-                  ['Kitchen Stories', 'https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=700&q=80'],
-                ].map(([title, image]) => (
+                {bundles.slice(0, 4).map((bundle) => (
                   <button
                     className="collection-card"
-                    key={title}
-                    onClick={() => {
-                      const category = title === 'Active Lifestyle' ? 'Sports'
-                        : title === 'Beauty Essentials' ? 'Beauty'
-                          : 'Home'
-                      showProductsFor(category)
-                    }}
+                    key={bundle.id}
+                    onClick={() => addBundleToCart(bundle)}
                   >
-                    <img src={image} alt={title} />
-                    <span>{t(title)}<b>→</b></span>
+                    <img src={bundle.products[0]?.image || '/bms-logo.jpg'} alt={bundle.name} />
+                    <span>{bundle.name}<b>{t('Add to Cart')} →</b></span>
                   </button>
                 ))}
               </div>
-            </section>
+            </section>}
 
             <section className="container newsletter-section">
               <div>
@@ -3531,39 +3644,40 @@ function App() {
                 <h2>{t('Get exclusive deals')}</h2>
                 <p>{t('Join our newsletter for member-only discounts and new arrivals.')}</p>
               </div>
-              <form onSubmit={(event) => {
-                event.preventDefault()
-                if (!newsletterEmail.trim()) return
-                setNewsletterSubscribed(true)
-                setNewsletterEmail('')
-              }}>
+              <form onSubmit={subscribeNewsletter}>
                 {newsletterSubscribed ? (
-                  <strong className="newsletter-success">✓ {t('Subscription successful')}</strong>
+                  <strong className="newsletter-success" role="status">✓ {t('Subscription successful')}</strong>
                 ) : (
                   <>
                     <input
                       type="email"
                       required
                       value={newsletterEmail}
-                      onChange={(event) => setNewsletterEmail(event.target.value)}
+                      onChange={(event) => { setNewsletterEmail(event.target.value); setNewsletterError('') }}
                       placeholder={t('Email address')}
                       aria-label={t('Email address')}
+                      aria-invalid={Boolean(newsletterError)}
                     />
-                    <button type="submit">{t('Subscribe')}</button>
+                    <button type="submit" disabled={newsletterSubmitting}>{t(newsletterSubmitting ? 'Subscribing…' : 'Subscribe')}</button>
                   </>
                 )}
+                {newsletterError && <small className="newsletter-error" role="alert">{newsletterError}</small>}
               </form>
             </section>
 
             <section className="container app-download">
               <div>
-                <span className="section-kicker">{t('BMS Mobile App')}</span>
+                <span className="section-kicker">{t('Progressive Web App')}</span>
                 <h2>{t('Shop faster, anywhere')}</h2>
-                <p>{t('Exclusive app-only deals, order updates and secure checkout.')}</p>
+                <p>{t('Install BMS on your home screen for quick access. Notifications depend on browser support and server setup.')}</p>
               </div>
               <div className="download-actions">
-                <button><b>●</b><span><small>GET IT ON</small>Google Play</span></button>
-                <button><b></b><span><small>Download on the</small>App Store</span></button>
+                {installPrompt ? (
+                  <button type="button" onClick={async () => {
+                    await installPrompt.prompt()
+                    setInstallPrompt(null)
+                  }}>{t('Install app')}</button>
+                ) : <p>{t('Use your browser menu to add BMS to your home screen.')}</p>}
               </div>
             </section>
 
@@ -3822,7 +3936,10 @@ function App() {
                       <h3>{product.name}</h3>
                       <div className="rating"><span>★</span> {product.rating}</div>
                       <div className="price-row"><strong>{taka(product.price)}</strong><del>{taka(product.oldPrice)}</del></div>
-                      <button className="add-cart" disabled={(Number.isFinite(Number(product.stock)) && Number(product.stock) <= 0) || product.sellerOnVacation} onClick={(event) => { event.stopPropagation(); addToCart(product) }}><Icon name="bag" size={17} /> {t('Add to Cart')}</button>
+                      <div className="product-purchase-actions">
+                        <button className="add-cart" disabled={!isProductOrderable(product)} onClick={(event) => { event.stopPropagation(); addToCart(product) }}><Icon name="bag" size={17} /> {t('Add to Cart')}</button>
+                        <button className="buy-now" disabled={!isProductOrderable(product)} onClick={(event) => { event.stopPropagation(); orderNow(product) }}>{t('Order Now')}</button>
+                      </div>
                     </div>
                   </article>
                 ))}
@@ -3849,7 +3966,10 @@ function App() {
                         <h3>{product.name}</h3>
                         <div className="rating"><span>★</span> {product.rating}</div>
                         <div className="price-row"><strong>{taka(product.price)}</strong><del>{taka(product.oldPrice)}</del></div>
-                        <button className="add-cart" disabled={(Number.isFinite(Number(product.stock)) && Number(product.stock) <= 0) || product.sellerOnVacation} onClick={(event) => { event.stopPropagation(); addToCart(product) }}><Icon name="bag" size={17} /> {t('Add to Cart')}</button>
+                        <div className="product-purchase-actions">
+                          <button className="add-cart" disabled={!isProductOrderable(product)} onClick={(event) => { event.stopPropagation(); addToCart(product) }}><Icon name="bag" size={17} /> {t('Add to Cart')}</button>
+                          <button className="buy-now" disabled={!isProductOrderable(product)} onClick={(event) => { event.stopPropagation(); orderNow(product) }}>{t('Order Now')}</button>
+                        </div>
                       </div>
                     </article>
                   ))}
@@ -3908,6 +4028,7 @@ function App() {
               authToken={authToken}
               currentUser={currentUser}
               products={products}
+              categories={categories}
               compareIds={compareIds}
               setCompareIds={setCompareIds}
               t={t}
@@ -4278,7 +4399,8 @@ function App() {
                 {productFormOpen && (
                   <form className="admin-create-form product-create-form" onSubmit={createAdminProduct}>
                     <label>{t('Product name')}<input name="name" required maxLength="150" /></label>
-                    <label>{t('Category')}<select name="category" required>{categories.map((category) => <option key={category.name} value={category.name}>{categoryLabel(category.name)}</option>)}</select></label>
+                    <label>{t('Category')}<input name="category" list="admin-product-categories" required defaultValue={categories[0]?.name || ''} /></label>
+                    <datalist id="admin-product-categories">{categories.map((category) => <option key={category.name} value={category.name}>{categoryLabel(category.name)}</option>)}</datalist>
                     <label>{t('Price')} (৳)<input name="price" type="number" min="1" required /></label>
                     <label>{t('Old price')} (৳)<input name="oldPrice" type="number" min="1" required /></label>
                     <label>{t('Stock')}<input name="stock" type="number" min="0" step="1" required /></label>
@@ -4296,6 +4418,12 @@ function App() {
                       <label className="maintenance-toggle"><input name="makeOfferEnabled" type="checkbox" /> {t('Allow customer offers')}</label>
                       <label className="maintenance-toggle"><input name="groupBuyEnabled" type="checkbox" /> {t('Allow group buys')}</label>
                     </details>
+                    {adminProductFormErrors.length > 0 && (
+                      <div className="product-form-errors" role="alert">
+                        <strong>{t('Please correct the following before saving:')}</strong>
+                        <ul>{adminProductFormErrors.map((error, index) => <li key={`${error.field}-${index}`}>{t(error.message)}</li>)}</ul>
+                      </div>
+                    )}
                     <button className="primary-btn" type="submit">{t('Save Product')}</button>
                   </form>
                 )}
@@ -4336,10 +4464,10 @@ function App() {
                   <label>{t('Delivery fee')} (৳)<input name="deliveryFee" type="number" min="0" required defaultValue={adminSettings.deliveryFee} /></label>
                   <label>{t('Free delivery from')} (৳)<input name="freeDeliveryMinimum" type="number" min="0" required defaultValue={adminSettings.freeDeliveryMinimum} /></label>
                   <label>{t('Sponsored listing price per day')} (৳)<input name="sponsoredListingRatePerDay" type="number" min="1" max="100000" required defaultValue={adminSettings.sponsoredListingRatePerDay || 100} /></label>
-                  <label className="seller-product-description">{t('Delivery areas and fees (JSON)')}<textarea name="deliveryZones" rows="5" required defaultValue={JSON.stringify(adminSettings.deliveryZones || [], null, 2)} /></label>
                   <label className="maintenance-toggle"><input name="openBoxDeliveryEnabled" type="checkbox" defaultChecked={adminSettings.openBoxDeliveryEnabled !== false} /> {t('Open-box delivery')}</label>
                   <label className="maintenance-toggle"><input name="maintenanceMode" type="checkbox" defaultChecked={adminSettings.maintenanceMode} /> {t('Maintenance mode')}</label>
                 </div>
+                <StoreSettingsEditors adminSettings={adminSettings} t={t} />
                 <button className="primary-btn settings-save" type="submit">{t('Save Settings')}</button>
               </form>
             )}
@@ -4547,7 +4675,7 @@ function App() {
             <div><h4>{t('Sell on BMS')}</h4><button onClick={() => openProtectedPanel('seller')}>{t('Seller Center')}</button><button onClick={openSellerSignup}>{t('Become a Seller')}</button><a href="/pages/seller-policy" onClick={(event) => navigateToInformationPage('seller-policy', event)}>{t('Seller Policy')}</a></div>
             <div><h4>{t('About BMS')}</h4><a href="/pages/about-us" onClick={(event) => navigateToInformationPage('about-us', event)}>{t('About Us')}</a><a href="/pages/careers" onClick={(event) => navigateToInformationPage('careers', event)}>{t('Careers')}</a><a href="/pages/terms-privacy" onClick={(event) => navigateToInformationPage('terms-privacy', event)}>{t('Terms & Privacy')}</a></div>
           </div>
-          <div className="footer-bottom"><span>© 2026 BMS Marketplace</span><div className="footer-links"><button onClick={() => selectLanguage('bn')}>বাংলা</button><button onClick={() => selectLanguage('en')}>English</button></div></div>
+          <div className="footer-bottom"><span>© {currentYear} BMS Marketplace</span><div className="footer-links"><button onClick={() => selectLanguage('bn')}>বাংলা</button><button onClick={() => selectLanguage('en')}>English</button></div></div>
         </div>
       </footer>
 
@@ -4724,30 +4852,24 @@ function App() {
               </div>
               <div className="modal-actions">
                 <button onClick={() => { toggleWish(selectedProduct.id); setToast(t('Wishlist updated')) }}>♡ {t('Wishlist')}</button>
-                <button disabled={(
-                  selectedProduct.digital
-                    ? Number(selectedProduct.stock) <= 0
-                    : selectedProduct.preOrderEnabled
-                      ? Number(selectedProduct.preOrderAvailable) <= 0
-                      : Number.isFinite(Number(selectedProduct.stock)) && Number(selectedProduct.stock) <= 0
-                ) || selectedProduct.sellerOnVacation} onClick={() => { addToCart(selectedProduct); setSelectedProduct(null) }}>
+                <button disabled={!isProductOrderable(selectedProduct)} onClick={() => { addToCart(selectedProduct); setSelectedProduct(null) }}>
                   <Icon name="bag" size={17} /> {t(selectedProduct.preOrderEnabled ? 'Pre-order now' : 'Add to Cart')}
                 </button>
+                <button disabled={!isProductOrderable(selectedProduct)} onClick={() => orderNow(selectedProduct)}>{t('Order Now')}</button>
               </div>
             </div>
           </div>
         </div>
       )}
+      </div>
 
       {authMode && (
         <div className="modal-backdrop" onMouseDown={closeAuthModal}>
           <div className="auth-modal" onMouseDown={(event) => event.stopPropagation()}>
             <button className="modal-close" onClick={closeAuthModal} aria-label={t('Close')}>×</button>
             <div className="auth-brand"><img className="brand-logo" src="/bms-logo.jpg" alt="BMS" /></div>
-            <h2>{authStep === 'otp' ? t('Verify admin email') : authMode === 'login' ? t('Welcome Back') : t('Create Account')}</h2>
-            <p>{authStep === 'otp'
-              ? t('We sent a 6-digit code to your email. It expires in 5 minutes.')
-              : pendingPanel === 'seller'
+            <h2>{authMode === 'login' ? t('Welcome Back') : t('Create Account')}</h2>
+            <p>{pendingPanel === 'seller'
                 ? t('Sign in with a seller or admin account')
                 : authMode === 'login'
                   ? t('Use your email and password. Your account role opens the correct page.')
@@ -4755,42 +4877,35 @@ function App() {
                     ? t('Submit your shop details for admin review. You can start selling after approval.')
                     : t('Join BMS in just a few steps')}</p>
             {pendingPanel === 'seller' && <div className="auth-alert">{t('Seller account required')}</div>}
-            {authMode === 'signup' && authStep === 'credentials' && !pendingPanel && (
+            {pendingPanel === 'admin' && <div className="auth-alert">{t('Admin account required')}</div>}
+            {authMode === 'signup' && !pendingPanel && (
               <div className="auth-account-tabs" role="group" aria-label={t('Account type')}>
                 <button type="button" className={authSignupType === 'customer' ? 'active' : ''} aria-pressed={authSignupType === 'customer'} onClick={() => setAuthSignupType('customer')}>{t('Customer Account')}</button>
                 <button type="button" className={authSignupType === 'seller' ? 'active' : ''} aria-pressed={authSignupType === 'seller'} onClick={() => setAuthSignupType('seller')}>{t('Seller Account')}</button>
               </div>
             )}
             <form onSubmit={handleAuthSubmit}>
-              {authStep === 'otp' ? (
-                <label>{t('6-digit OTP')}<input name="otp" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength="6" required autoFocus /></label>
-              ) : (
+              {authMode === 'signup' && <label>{t('Full name')}<input name="name" required placeholder={t('Your name')} /></label>}
+              <label>{t('Email or phone')}<input name="identifier" type="text" required placeholder="name@example.com / 01XXXXXXXXX" autoComplete="username" /></label>
+              {authMode === 'signup' && authSignupType === 'seller' && (
                 <>
-                  {authMode === 'signup' && <label>{t('Full name')}<input name="name" required placeholder={t('Your name')} /></label>}
-                  <label>{t('Email or phone')}<input name="identifier" type="text" required placeholder="name@example.com / 01XXXXXXXXX" autoComplete="username" /></label>
-                  {authMode === 'signup' && authSignupType === 'seller' && (
-                    <>
-                      <label>{t('Shop Name')}<input name="shopName" required maxLength="80" /></label>
-                      <label>{t('Shop Address')}<input name="shopAddress" required minLength="5" maxLength="300" /></label>
-                      <label>{t('Contact phone')}<input name="contactPhone" type="tel" inputMode="tel" required placeholder="01XXXXXXXXX" autoComplete="tel" /></label>
-                      <label>{t('KYC document')}<select name="kycKind" required defaultValue="nid">
-                        <option value="nid">{t('NID')}</option>
-                        <option value="trade-license">{t('Trade license')}</option>
-                      </select></label>
-                      <label>{t('Private seller verification document')}<input name="kycDocument" type="file" accept="image/jpeg,image/png,application/pdf" required /></label>
-                    </>
-                  )}
-                  <label>{t('Password')}<input name="password" required minLength={authMode === 'signup' ? 8 : undefined} type="password" placeholder="••••••••" autoComplete={authMode === 'login' ? 'current-password' : 'new-password'} /></label>
-                  {authMode === 'signup' && authSignupType === 'customer' && <label>{t('Referral code (optional)')}<input name="referralCode" autoComplete="off" /></label>}
+                  <label>{t('Shop Name')}<input name="shopName" required maxLength="80" /></label>
+                  <label>{t('Shop Address')}<input name="shopAddress" required minLength="5" maxLength="300" /></label>
+                  <label>{t('Contact phone')}<input name="contactPhone" type="tel" inputMode="tel" required placeholder="01XXXXXXXXX" autoComplete="tel" /></label>
+                  <label>{t('KYC document')}<select name="kycKind" required defaultValue="nid">
+                    <option value="nid">{t('NID')}</option>
+                    <option value="trade-license">{t('Trade license')}</option>
+                  </select></label>
+                  <label>{t('Private seller verification document')}<input name="kycDocument" type="file" accept="image/jpeg,image/png,application/pdf" required /></label>
                 </>
               )}
+              <label>{t('Password')}<input name="password" required minLength={authMode === 'signup' ? 8 : undefined} type="password" placeholder="••••••••" autoComplete={authMode === 'login' ? 'current-password' : 'new-password'} /></label>
+              {authMode === 'signup' && authSignupType === 'customer' && <label>{t('Referral code (optional)')}<input name="referralCode" autoComplete="off" /></label>}
               <button className="primary-btn" type="submit">
-                {authStep === 'otp' ? t('Verify and Login') : authMode === 'login' ? t('Login') : authSignupType === 'seller' ? t('Submit seller application') : t('Create Account')}
+                {authMode === 'login' ? t('Login') : authSignupType === 'seller' ? t('Submit seller application') : t('Create Account')}
               </button>
             </form>
-            {authStep === 'otp' ? (
-              <button className="auth-switch" onClick={() => { setAuthStep('credentials'); setOtpChallengeId('') }}>{t('Back to Login')}</button>
-            ) : pendingPanel ? (
+            {pendingPanel ? (
               <button className="auth-switch" onClick={() => setPendingPanel('')}>{t('Switch to customer login')}</button>
             ) : (
               <button className="auth-switch" onClick={() => setAuthMode(authMode === 'login' ? 'signup' : 'login')}>

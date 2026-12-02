@@ -22,6 +22,46 @@
   display: none !important;
 }
 
+.maintenance-hidden {
+  display: none !important;
+}
+
+.maintenance-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 32px 20px;
+  background: #f7f8fa;
+  text-align: center;
+}
+
+.maintenance-card {
+  width: min(520px, 100%);
+  padding: 40px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 18px 48px rgb(31 41 55 / 8%);
+}
+
+.maintenance-card .brand-logo {
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 20px;
+  object-fit: contain;
+}
+
+.maintenance-card h1 {
+  margin: 8px 0 12px;
+  color: var(--ink);
+}
+
+.maintenance-card p {
+  margin: 0 0 24px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
 .topbar-inner,
 .top-links,
 .header-inner,
@@ -275,6 +315,18 @@
   background: linear-gradient(120deg, #087e70 0%, #29ad8b 58%, #8bd19f 100%);
 }
 
+.hero-banner-empty {
+  display: grid;
+  min-height: 320px;
+  place-items: center;
+  padding: 28px;
+  text-align: center;
+}
+
+.hero-banner-empty h1 {
+  max-width: 420px;
+}
+
 .hero-banner::after {
   content: "";
   position: absolute;
@@ -444,6 +496,12 @@
   overflow: hidden;
   border-radius: 8px;
   padding: 20px;
+  cursor: pointer;
+}
+
+.side-card:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 2px;
 }
 
 .side-card.pink {
@@ -733,6 +791,47 @@
   background: var(--orange);
   color: #fff;
   border-color: var(--orange);
+}
+
+.product-purchase-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 11px;
+}
+
+.product-purchase-actions .add-cart,
+.product-purchase-actions .buy-now {
+  width: auto;
+  min-width: 0;
+  height: 38px;
+  margin: 0;
+  padding: 0 5px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.buy-now {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--orange);
+  border-radius: 5px;
+  background: var(--orange);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  transition: background 180ms, color 180ms;
+}
+
+.buy-now:hover {
+  background: #d95f22;
+  border-color: #d95f22;
+}
+
+.buy-now:disabled {
+  cursor: not-allowed;
+  opacity: .55;
 }
 
 .empty-state {
@@ -1581,28 +1680,42 @@ footer {
 
 .newsletter-section form {
   width: min(420px, 48%);
-  height: 46px;
+  min-height: 46px;
   display: flex;
+  flex-wrap: wrap;
   border: 1px solid #dedfe4;
   border-radius: 6px;
-  overflow: hidden;
+  overflow: visible;
   background: #fff;
 }
 
 .newsletter-section input {
   flex: 1;
   min-width: 0;
+  height: 46px;
   border: 0;
   outline: 0;
   padding: 0 14px;
 }
 
 .newsletter-section form button {
+  min-height: 46px;
   border: 0;
   padding: 0 18px;
   background: var(--orange);
   color: #fff;
   font-weight: 800;
+}
+
+.newsletter-section form button:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+.newsletter-error {
+  flex-basis: 100%;
+  padding: 4px 10px 8px;
+  color: #a3211a;
 }
 
 .newsletter-success {
@@ -3325,7 +3438,7 @@ footer {
 
 .modal-actions {
   display: grid;
-  grid-template-columns: 130px 1fr;
+  grid-template-columns: 130px 1fr 1fr;
   gap: 8px;
   margin-top: 24px;
 }
@@ -3366,6 +3479,10 @@ footer {
 
 .auth-modal {
   width: min(410px, 100%);
+  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   position: relative;
   padding: 28px;
   text-align: center;
@@ -3753,6 +3870,21 @@ footer {
   min-height: 36px;
 }
 
+.product-form-errors {
+  grid-column: 1 / -1;
+  padding: 10px 12px;
+  border: 1px solid #f1b8b2;
+  border-radius: 4px;
+  background: #fff3f1;
+  color: #8e2117;
+  font-size: 12px;
+}
+
+.product-form-errors ul {
+  margin: 6px 0 0;
+  padding-left: 20px;
+}
+
 .admin-user-row,
 .admin-order-row,
 .admin-product-row {
@@ -3879,6 +4011,112 @@ footer {
 
 .settings-fields .maintenance-toggle input {
   accent-color: var(--orange);
+}
+
+.settings-editors {
+  display: grid;
+  gap: 16px;
+  padding: 0 18px 18px;
+}
+
+.settings-editor {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.settings-editor-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.settings-editor-heading h4 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.settings-editor-heading button {
+  flex: 0 0 auto;
+  padding: 8px 12px;
+  border: 1px solid var(--orange);
+  border-radius: 5px;
+  background: #fff7f1;
+  color: var(--orange-dark);
+  font-weight: 700;
+}
+
+.settings-editor-list {
+  display: grid;
+  gap: 10px;
+}
+
+.settings-editor-card {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid #e8eaf0;
+  border-radius: 7px;
+  background: #fafbfc;
+}
+
+.settings-editor-card label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.settings-editor-card input,
+.settings-editor-card select {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid #dfe2e7;
+  border-radius: 5px;
+  background: #fff;
+  color: var(--ink);
+}
+
+.settings-editor-advanced {
+  grid-column: 1 / -1;
+}
+
+.settings-editor-advanced summary {
+  color: var(--orange-dark);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.settings-editor-card-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding-top: 12px;
+}
+
+.settings-remove {
+  justify-self: end;
+  padding: 7px 12px;
+  border: 1px solid #e8bcbc;
+  border-radius: 5px;
+  background: #fff;
+  color: #a33a3a;
+}
+
+.settings-remove:disabled {
+  cursor: not-allowed;
+  opacity: .5;
 }
 
 .settings-save {
@@ -4330,7 +4568,9 @@ footer {
   }
   .admin-create-form,
   .product-create-form,
-  .settings-fields {
+  .settings-fields,
+  .settings-editor-card,
+  .settings-editor-card-fields {
     grid-template-columns: 1fr;
   }
   .admin-chat-layout {
@@ -4577,7 +4817,10 @@ footer {
     overflow-y: auto;
   }
   .modal-actions {
-    grid-template-columns: 110px 1fr;
+    grid-template-columns: 1fr 1fr;
+  }
+  .modal-actions button:first-child {
+    grid-column: 1 / -1;
   }
   .table-row {
     grid-template-columns: 1fr 90px 80px;

@@ -64,9 +64,6 @@ test('marketplace APIs enforce commerce, media, and seller feature rules', async
       BMS_DATA_DIR: dataDir,
       PORT: String(port),
       NODE_ENV: 'development',
-      BMS_ADMIN_OTP_BYPASS: 'true',
-      SMTP_USER: '',
-      SMTP_APP_PASSWORD: '',
       VAPID_PUBLIC_KEY: '',
       VAPID_PRIVATE_KEY: '',
     },
@@ -87,6 +84,25 @@ test('marketplace APIs enforce commerce, media, and seller feature rules', async
   await waitForApi(child, baseUrl, () => logs)
   const unavailablePush = await request(baseUrl, '/api/push/public-key')
   assert.equal(unavailablePush.status, 503)
+  const invalidNewsletterEmail = await request(baseUrl, '/api/newsletter', {
+    method: 'POST',
+    body: { email: 'not-an-email' },
+  })
+  assert.equal(invalidNewsletterEmail.status, 400)
+  const newsletterSubscription = await request(baseUrl, '/api/newsletter', {
+    method: 'POST',
+    body: { email: 'Deals@Example.com' },
+  })
+  assert.equal(newsletterSubscription.status, 201)
+  const duplicateNewsletterSubscription = await request(baseUrl, '/api/newsletter', {
+    method: 'POST',
+    body: { email: 'deals@example.com' },
+  })
+  assert.equal(duplicateNewsletterSubscription.status, 200)
+  assert.equal(duplicateNewsletterSubscription.data.alreadySubscribed, true)
+  const savedNewsletterSubscribers = JSON.parse(await readFile(path.join(dataDir, 'newsletter-subscribers.json'), 'utf8'))
+  assert.equal(savedNewsletterSubscribers.length, 1)
+  assert.equal(savedNewsletterSubscribers[0].email, 'deals@example.com')
 
   const phoneCustomer = await request(baseUrl, '/api/auth/signup', {
     method: 'POST',
@@ -144,6 +160,52 @@ test('marketplace APIs enforce commerce, media, and seller feature rules', async
     body: { email: 'admin@bms.com', password: 'admin123' },
   })
   assert.equal(onboardingAdmin.status, 200)
+  const savedStoreSettings = await request(baseUrl, '/api/admin/settings', { token: onboardingAdmin.data.token })
+  assert.equal(savedStoreSettings.status, 200)
+  assert.ok(savedStoreSettings.data.categories.length > 0)
+  assert.ok(savedStoreSettings.data.heroSlides.length > 0)
+  const addedCategory = { name: 'Pets', icon: '🐾', labelEn: 'Pets', labelBn: 'পোষা প্রাণী' }
+  const updatedStoreSettings = await request(baseUrl, '/api/admin/settings', {
+    method: 'PUT',
+    token: onboardingAdmin.data.token,
+    body: {
+      ...savedStoreSettings.data,
+      categories: [...savedStoreSettings.data.categories, addedCategory],
+      heroSlides: savedStoreSettings.data.heroSlides.map((slide, index) => index === 0
+        ? { ...slide, title: 'Admin managed promotion', category: addedCategory.name }
+        : slide),
+      pickupPoints: [{ id: 'test-hub', name: 'Test Hub', address: '1 Test Road', city: 'Dhaka' }],
+      maintenanceMode: true,
+    },
+  })
+  assert.equal(updatedStoreSettings.status, 200)
+  const publicStoreSettings = await request(baseUrl, '/api/store')
+  assert.ok(publicStoreSettings.data.categories.some((category) => category.name === 'Pets'))
+  assert.equal(publicStoreSettings.data.heroSlides[0].title, 'Admin managed promotion')
+  assert.equal(publicStoreSettings.data.maintenanceMode, true)
+  assert.equal((await request(baseUrl, '/api/orders', { method: 'POST', body: {} })).status, 503)
+  assert.equal((await request(baseUrl, '/api/payments/sslcommerz/init', { method: 'POST', body: {} })).status, 503)
+  const resumedStoreSettings = await request(baseUrl, '/api/admin/settings', {
+    method: 'PUT',
+    token: onboardingAdmin.data.token,
+    body: { ...updatedStoreSettings.data, maintenanceMode: false },
+  })
+  assert.equal(resumedStoreSettings.status, 200)
+  assert.equal((await request(baseUrl, '/api/store')).data.maintenanceMode, false)
+  assert.deepEqual((await request(baseUrl, '/api/pickup-points')).data, [
+    { id: 'test-hub', name: 'Test Hub', address: '1 Test Road', city: 'Dhaka' },
+  ])
+  const invalidStoreSettings = await request(baseUrl, '/api/admin/settings', {
+    method: 'PUT',
+    token: onboardingAdmin.data.token,
+    body: {
+      ...updatedStoreSettings.data,
+      categories: [...updatedStoreSettings.data.categories, addedCategory],
+    },
+  })
+  assert.equal(invalidStoreSettings.status, 400)
+  assert.ok((await request(baseUrl, '/api/store')).data.categories.some((category) => category.name === 'Pets'))
+
   const onboardingApplications = await request(baseUrl, '/api/admin/vendor-applications', {
     token: onboardingAdmin.data.token,
   })
@@ -893,8 +955,8 @@ test('marketplace APIs enforce commerce, media, and seller feature rules', async
   assert.equal('customerName' in socialProof.data[0], false)
 })
 
-test('admin OTP bypass remains disabled in production', async (t) => {
-  const dataDir = await mkdtemp(path.join(os.tmpdir(), 'bms-admin-otp-api-'))
+test('admin login works without OTP in production', async (t) => {
+  const dataDir = await mkdtemp(path.join(os.tmpdir(), 'bms-admin-login-api-'))
   const port = await getAvailablePort()
   const baseUrl = `http://127.0.0.1:${port}`
   const child = spawn(process.execPath, [path.join(projectRoot, 'server', 'index.js')], {
@@ -904,9 +966,6 @@ test('admin OTP bypass remains disabled in production', async (t) => {
       BMS_DATA_DIR: dataDir,
       PORT: String(port),
       NODE_ENV: 'production',
-      BMS_ADMIN_OTP_BYPASS: 'true',
-      SMTP_USER: '',
-      SMTP_APP_PASSWORD: '',
       VAPID_PUBLIC_KEY: '',
       VAPID_PRIVATE_KEY: '',
     },
@@ -929,6 +988,7 @@ test('admin OTP bypass remains disabled in production', async (t) => {
     method: 'POST',
     body: { email: 'admin@bms.com', password: 'admin123' },
   })
-  assert.equal(adminLogin.status, 503)
-  assert.match(adminLogin.data.message, /OTP is not configured/)
+  assert.equal(adminLogin.status, 200)
+  assert.equal(adminLogin.data.user.role, 'admin')
+  assert.ok(adminLogin.data.token)
 })
