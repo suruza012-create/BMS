@@ -1,0 +1,18 @@
+{
+  "name": "BMS Online Shopping",
+  "short_name": "BMS",
+  "description": "Bangladesh online marketplace",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fff7f2",
+  "theme_color": "#f57224",
+  "icons": [
+    {
+      "src": "/bms-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
